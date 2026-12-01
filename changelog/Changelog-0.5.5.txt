@@ -1,0 +1,5 @@
+SRT Bridge 0.5.5 · 1. Dezember 2026
+
+- Neuer Name: fastvideo SRT Bridge. Das Logo steht in der Mitte der Kopfleiste. Der Name steht auch im Fenstertitel. Links bleibt nur das Symbol.
+- Die Anzeige «Listening on UDP …» steht jetzt am rechten Ende der Werteleiste.
+- Firewall-Regeln, Autostart, Installationsordner und Startmenü heissen weiter «SRT Bridge». Bestehende Installationen werden ohne Umstellung ersetzt.

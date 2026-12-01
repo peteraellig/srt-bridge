@@ -69,7 +69,7 @@ func runWindow(url string, hub *Hub) {
 		DataPath:  data,
 		AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{
-			Title:  "SRT Bridge " + version,
+			Title:  "fastvideo SRT Bridge " + version,
 			IconId: 1, // app.rc
 			Width:  uint(width),
 			Height: uint(height),

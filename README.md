@@ -1,14 +1,22 @@
-# <img src="docs/logo.png" width="96" alt=""> SRT Bridge 0.54
+# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT bridge 0.5.5
 
-## What SRT Bridge does
+Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview of the package.
+
+The fastvideo SRT package includes three Windows applications. The bridge routes streams between the two endpoints. Each application has its own download.
+
+- [fastvideo SRT Sender](https://github.com/peteraellig/fastvideo-srt-sender) sends up to four SDI feeds from the venue and receives one return feed.
+- [fastvideo SRT bridge](https://github.com/peteraellig/srt-bridge/releases/latest) connects senders and receivers and lets you route inputs to outputs in the matrix.
+- [fastvideo SRT Receiver](https://github.com/peteraellig/fastvideo-srt-receiver) decodes up to four incoming streams and can send one return feed to the venue.
+
+## What fastvideo SRT bridge does
 
 Have you always wanted to send video signals over internet to your studio, to other production locations or to your client with (almost) no additional infrastructure? To do that, you almost always needed either a LiveU or some other service that costs money.
 
-You can try SRT Bridge on your internal network without having to do anything to the router; you just need to run the setup, start the program, and click the “Add Firewall Rules” button in the setup.
+You can try fastvideo SRT bridge on your internal network without having to do anything to the router; you just need to run the setup, start the program, and click the “Add Firewall Rules” button in the setup.
 
 ![The encoder and decoder both connect to SRT Bridge on UDP port 21101. Video and audio flow from the encoder through the bridge to the decoder.](docs/how-srt-bridge-works.png)
 
-SRT Bridge is a meeting point on the internet for SRT signals. The encoder at the venue and the decoder in the studio both **call** the bridge; neither of them needs an open port or a fixed address. On the transmitter and/or receiver side, it also works with any mobile phone Internet connection, as long as it has the necessary bandwidth. For SRT streaming over the internet, only the bridge PC needs a public IP address and an open UDP port. You can also [operate the bridge remotely](#remote-control-over-https) from a web browser.
+fastvideo SRT bridge is a meeting point on the internet for SRT signals. The encoder at the venue and the decoder in the studio both **call** the bridge; neither of them needs an open port or a fixed address. On the transmitter and/or receiver side, it also works with any mobile phone Internet connection, as long as it has the necessary bandwidth. For SRT streaming over the internet, only the bridge PC needs a public IP address and an open UDP port. You can also [operate the bridge remotely](#remote-control-over-https) from a web browser.
 
 Install this Bridge in your studio on a mid-range computer (Windows 10/11) with an Intel Core i7-6700. Of course, a newer computer will work as well. With this setup, you can easily transmit 8 video signals and optional output 4 of them locally as OMT. If you want to output more signals from the bridge computer, you’ll need a more modern machine: recommended; Intel Core Ultra 200S series desktop CPUs (Arrow Lake) with at least six performance cores and integrated Intel Graphics with hardware AV1 encoding support can be used. Suitable models include the Intel Core Ultra 5 245K, Intel Core Ultra 7 265K, and Intel Core Ultra 9 285K.
 

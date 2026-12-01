@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SRT Bridge</title>
+<title>fastvideo SRT Bridge</title>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div class="app">
   <header class="side">
-    <div class="brand"><img src="logo.png" alt="" width="34" height="34"><span><b>SRT</b> Bridge</span></div>
+    <div class="brand"><img src="logo.png" alt="fastvideo SRT Bridge" width="34" height="34"></div>
     <nav id="nav">
       <button type="button" data-go="main" class="on">Main</button>
       <button type="button" data-go="matrix">Matrix</button>
@@ -22,7 +22,7 @@
       <button type="button" data-go="help">Help</button>
       <button type="button" id="logoutBtn" hidden title="Ends the remote login in this browser">Log out</button>
     </nav>
-    <div class="chBadge" id="portBadge">starting</div>
+    <img class="wordmark" src="wordmark.png" alt="fastvideo SRT bridge" width="247" height="24">
     <div class="topRight"><div class="credit" id="credit">Peter Aellig</div><div id="clock">--:--:--</div></div>
     <div class="resources">
       <div><span id="sidePortLbl">SRT port</span><strong id="sidePort">–</strong></div>
@@ -35,6 +35,7 @@
       <div><span>CPU bridge</span><strong id="sideCpuProc">–</strong></div>
       <div><span>RAM</span><strong id="sideRam">–</strong></div>
       <div><span>RAM bridge</span><strong id="sideRamProc">–</strong></div>
+      <div class="chBadge" id="portBadge">starting</div>
     </div>
   </header>
 
@@ -435,7 +436,7 @@
 
 <dialog id="loginDlg" class="qr">
   <form id="loginForm">
-    <div class="cardHead"><h2>SRT Bridge · login</h2></div>
+    <div class="cardHead"><h2>fastvideo SRT Bridge · login</h2></div>
     <label>Password
       <input id="loginPass" type="password" autocomplete="current-password" required>
     </label>

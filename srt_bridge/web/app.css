@@ -22,7 +22,9 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 sys
 .brand { font-size: 19px; color: var(--accent2); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .brand img { display: block; flex: none; }
 .brand b { color: #fff; font-weight: 700; }
-.side .chBadge { justify-self: center; }
+.side .wordmark { justify-self: center; display: block; height: 24px; width: auto; max-width: 100%; }
+/* The listening badge sits at the right end of the value strip, small enough not to make it taller. */
+.resources .chBadge { margin-left: auto; padding: 0 12px; font-size: 12px; line-height: 16px; border-radius: 9px; }
 .credit { font-size: 12px; color: var(--dim); text-align: right; margin-bottom: 2px; white-space: nowrap; }
 nav { display: flex; gap: 2px; }
 nav button { background: transparent; border: 0; color: var(--text); padding: 7px 14px; border-radius: 10px; font-size: 15px; cursor: pointer; }
