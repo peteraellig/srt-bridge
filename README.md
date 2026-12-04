@@ -1,4 +1,4 @@
-# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT bridge 0.6.1
+# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT bridge 0.6.1 (up to 4K)
 
 Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview of the package.
 
