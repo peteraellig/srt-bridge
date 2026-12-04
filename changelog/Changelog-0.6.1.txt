@@ -1,0 +1,5 @@
+SRT Bridge 0.6.1 · 4. Dezember 2026
+
+- Oben rechts steht jetzt «Version 0.6.1 · libsrt 1.5.7 · Peter Aellig». Fastvideo SRT Sender und Receiver zeigen das gleich an.
+- Neu in der Hilfe: der Abschnitt «Keyframes on request». Er erklärt, wie die Bridge Anforderungen von Schlüsselbildern an den Sender weitergibt. Für viele Empfänger auf demselben Signal empfiehlt er beim Sender «Key picture every 2 s».
+- Die SRT-Anbindung (srtlib.go) ist jetzt in Bridge, Sender und Receiver dieselbe Datei. Für die Bridge ändert sich dadurch nichts.

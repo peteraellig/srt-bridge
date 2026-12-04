@@ -380,8 +380,17 @@
             <li>lost · held: video packets lost for good · pictures held back until the next keyframe, so a broken picture is never passed on. A new receiver asks the sender for a keyframe.</li>
           </ul>
           <h2>SRT version</h2>
-          <p>The bridge does not use the SRT library of Haivision (libsrt, today version 1.5.x) but <b>gosrt</b> 0.13.0 by datarhei, an SRT implementation written in Go. gosrt speaks the SRT protocol of version <b>1.4.1</b>; that is the number shown at the top.</p>
-          <p>Devices with SRT 1.4.1 up to 1.5.x connect normally: both sides agree on the version they share. What is missing are features that came with 1.5: connection bonding (one signal over two lines at once) and AES-GCM encryption. Devices older than SRT 1.4.1 can be turned away.</p>
+          <p>Since version 0.6.0 the bridge uses the SRT library of Haivision (<b>libsrt</b>, its version is shown at the top), the same library vMix, OBS and most hardware encoders use. It comes with the bridge as <code>srt.dll</code> (licence MPL-2.0, with mbedTLS for the encryption). Before 0.6.0 the bridge used gosrt, an SRT implementation in Go.</p>
+          <p>Devices with older and newer SRT versions connect normally: both sides agree on the version they share. Every packet is passed on in the rhythm in which it was sent, after the latency. Not switched on: connection bonding (one signal over two lines at once).</p>
+          <p>A device with a passphrase decides the key length (AES-128, -192 or -256); the bridge takes it over.</p>
+          <h2>Keyframes on request</h2>
+          <p>A picture can only start at a keyframe. A FastVideo Sender set to «Key pictures: On request» only sends one when it is asked for one. The bridge passes these requests on to the sender of the signal (also through the Matrix):</p>
+          <ul>
+            <li>A new receiver (also vMix or OBS, which never ask by themselves) makes the bridge ask once.</li>
+            <li>A FastVideo Receiver whose decoder restarts asks by itself; the request goes through the bridge.</li>
+            <li>At most one request every 2 s goes to the sender per signal; requests that come in between are gathered into one. Nothing is asked for on a schedule, so a running picture does not pulse.</li>
+          </ul>
+          <p>For many receivers on the same signal, set the sender to «Key picture every 2 s»: then every receiver finds a keyframe within 2 s, without anyone asking, and a receiver that comes and goes does not cause extra keyframes for the others.</p>
           <h2>Good to know</h2>
           <ul>
             <li>Measured on the development laptop: about 800 Mbit/s going out in total over one port.</li>

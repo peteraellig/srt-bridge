@@ -59,6 +59,9 @@ Name: "firewall"; Description: "{cm:TaskFirewall}"; GroupDescription: "{cm:Group
 
 [Files]
 Source: "payload\srt-bridge.exe"; DestDir: "{app}"; Flags: ignoreversion
+; libsrt since 0.6.0, with its licence texts
+Source: "payload\srt.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "payload\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 ; SRT Bridge Output belongs to the bridge since 0.4.0: the bridge finds it in {app}\output
 ; and starts it from its tab «Outputs». Its settings go to %APPDATA%\SRTBridge as well.
 Source: "payload\output\*"; DestDir: "{app}\output"; Flags: ignoreversion

@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.5.5"
+const version = "0.6.1"
 
 func main() {
 	headless := flag.Bool("headless", false, "run without the window (the interface stays reachable in a browser)")
@@ -83,6 +83,7 @@ func main() {
 	remote.stop()
 	hub.stop()
 	time.Sleep(200 * time.Millisecond) // let the goodbye packets leave
+	srtCleanup()                       // libsrt's threads must not run into the process exit
 	log.Print("window closed, SRT Bridge ends")
 }
 

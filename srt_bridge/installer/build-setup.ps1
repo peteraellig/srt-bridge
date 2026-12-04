@@ -41,6 +41,15 @@ try {
     Pop-Location
 }
 
+# libsrt (since 0.6.0): srt.dll next to srt-bridge.exe, with the licences of libsrt (MPL-2.0) and
+# mbedTLS (Apache-2.0) linked into it. Built by third_party\build-srt.cmd (libsrt 1.5.7, unchanged).
+$srtDir = Join-Path $root 'third_party\srt'
+Copy-Item (Join-Path $srtDir 'bin\srt.dll') (Join-Path $PSScriptRoot 'payload') -ErrorAction Stop
+$payloadLic = Join-Path $PSScriptRoot 'payload\licenses'
+New-Item -ItemType Directory -Force $payloadLic | Out-Null
+Copy-Item (Join-Path $srtDir 'LICENSE-srt-MPL-2.0.txt') (Join-Path $payloadLic 'libsrt-MPL-2.0.txt') -ErrorAction Stop
+Copy-Item (Join-Path $srtDir 'LICENSE-mbedtls-Apache-2.0.txt') (Join-Path $payloadLic 'mbedtls-Apache-2.0.txt') -ErrorAction Stop
+
 # SRT Bridge Output is part of this setup (since 0.4.0): built by its own
 # build.ps1 into its bin folder, then copied into payload\output. Only the
 # program files: its config and log in bin belong to the development copy.

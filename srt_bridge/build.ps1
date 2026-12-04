@@ -18,6 +18,10 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'go vet failed' }
     & $go build -trimpath -ldflags '-H windowsgui -s -w' -o srt-bridge.exe .
     if ($LASTEXITCODE -ne 0) { throw 'go build failed' }
+    # libsrt (srt.dll from third_party\build-srt.cmd) next to the program
+    $srt = Join-Path $PSScriptRoot 'third_party\srt\bin\srt.dll'
+    if (-not (Test-Path $srt)) { throw 'third_party\srt\bin\srt.dll missing: run third_party\build-srt.cmd' }
+    Copy-Item $srt $PSScriptRoot -Force
     Get-Item srt-bridge.exe | Select-Object Name, Length, LastWriteTime
 } finally {
     Pop-Location

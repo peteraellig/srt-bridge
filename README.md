@@ -1,4 +1,4 @@
-# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT bridge 0.5.5
+# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT bridge 0.6.1
 
 Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview of the package.
 
@@ -7,6 +7,12 @@ The fastvideo SRT package includes three Windows applications. The bridge routes
 - [fastvideo SRT Sender](https://github.com/peteraellig/fastvideo-srt-sender) sends up to four SDI feeds from the venue and receives one return feed.
 - [fastvideo SRT bridge](https://github.com/peteraellig/srt-bridge/releases/latest) connects senders and receivers and lets you route inputs to outputs in the matrix.
 - [fastvideo SRT Receiver](https://github.com/peteraellig/fastvideo-srt-receiver) decodes up to four incoming streams and can send one return feed to the venue.
+
+## Changes since 0.5.5
+
+The bridge now uses Haivision libsrt 1.5.7 for SRT transport. The previous gosrt implementation could drop packets when large UHD frames filled its queue. A 4K50 test at 50 Mbit/s through the new bridge recorded zero losses and zero drops.
+
+When a receiver connects or its decoder requests a keyframe, the bridge forwards a request to the sender, limited to one request per signal every two seconds. The **Keyframes on request** section in Help explains how to configure a sender serving several receivers. The bridge displays the running libsrt version in the header.
 
 ## What fastvideo SRT bridge does
 

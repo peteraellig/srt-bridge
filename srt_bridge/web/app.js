@@ -176,7 +176,7 @@ function renderSide() {
   put($("sidePort"), range(state.portRange));
   $("sidePort").title = "UDP " + range(state.portRange);
   put($("sideSrt"), state.srtVersion);
-  $("sideSrt").parentNode.title = "SRT " + state.srtVersion + " (" + state.srtLibrary + "); devices need SRT " + state.srtVersion + " or newer";
+  $("sideSrt").parentNode.title = "SRT " + state.srtVersion + " (" + state.srtLibrary + "); devices with older SRT versions connect as well";
   const sys = state.sys;
   put($("sideCpu"), sys.cpu.toFixed(0) + " %");
   put($("sideCpuProc"), sys.procCpu.toFixed(1) + " %");
@@ -186,7 +186,7 @@ function renderSide() {
   put($("sideRecv"), String(recv));
   put($("sideIn"), mbps(inp));
   put($("sideRate"), mbps(out));
-  put($("credit"), "Version " + state.version + " · Peter Aellig");
+  put($("credit"), "Version " + state.version + (state.srtVersion ? " · libsrt " + state.srtVersion : "") + " · Peter Aellig");
   if (state.srtError) put($("portBadge"), "Not open: " + state.srtError, "chBadge bad");
   else put($("portBadge"), "Listening on UDP " + range(state.portRange), "chBadge ok");
 }

@@ -5,15 +5,11 @@ import (
 	"fmt"
 	"log"
 	"net"
-	"runtime/debug"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	srt "github.com/datarhei/gosrt"
 )
 
 // What a connection is doing on its signal.
@@ -44,7 +40,7 @@ type ConnInfo struct {
 
 type conn struct {
 	id        uint64
-	sc        srt.Conn
+	sc        *srtConn
 	place     string // stream ID of the signal when the connection was made
 	stream    string // what the device asked for (stream ID, or the signal and port), for the log
 	forward   bool
@@ -58,10 +54,11 @@ type conn struct {
 	pending   bool     // unknown stream ID while the original is off: no signal until it sends (h.mu)
 	quiet     bool     // the same key from the same address was turned away a moment ago: not logged again
 
-	wmu sync.Mutex             // gosrt allows one writer at a time
+	wmu sync.Mutex             // one writer at a time (libsrt would allow more; keeps the order simple)
 	why atomic.Pointer[string] // set when the bridge itself closed the connection
 
-	stats srt.Statistics // touched by the statistics ticker only
+	lastBytes uint64    // statistics ticker only: bytes in the role at the last tick
+	lastAt    time.Time // and when
 	hist  [recentWindow]counts
 	histN int   // samples taken since the role was last set
 	histR int32 // the role the samples belong to (a sender counts other packets than a receiver)
@@ -96,8 +93,8 @@ const senderSilence = time.Second
 // defaultListenRetry is how often a port that could not be opened is tried again.
 const defaultListenRetry = 3 * time.Second
 
-// write passes one packet on. gosrt queues it without waiting; if the queue
-// of this receiver is full or the connection is gone, the receiver is closed
+// write passes one packet on. libsrt takes it without waiting (SNDSYN off); if
+// the send buffer of this receiver is full or the connection is gone, the receiver is closed
 // and reconnects on its own. A slow receiver never holds up the others.
 func (c *conn) write(b []byte) {
 	c.wmu.Lock()
@@ -117,6 +114,7 @@ type placeRT struct {
 	fwd     map[*conn]struct{} // receivers of <id>*forward
 	targets atomic.Pointer[[]*conn]
 	tap     atomic.Pointer[tapDest] // local copy of the input for a program on this PC; nil = none
+	key     keyState                // key picture requests to the sender (keyfwd.go), under h.mu
 }
 
 // tapDest is where a local program (SRT Bridge Output) wants the input of a
@@ -128,19 +126,6 @@ type tapDest struct {
 }
 
 const tapLease = 5 * time.Second
-
-// The SRT version comes from the library (gosrt), its own version from the build.
-var srtVersion = fmt.Sprintf("%d.%d.%d", srt.SRT_VERSION>>16&0xff, srt.SRT_VERSION>>8&0xff, srt.SRT_VERSION&0xff)
-var srtLibrary = func() string {
-	if info, ok := debug.ReadBuildInfo(); ok {
-		for _, dep := range info.Deps {
-			if dep.Path == "github.com/datarhei/gosrt" {
-				return "gosrt " + strings.TrimPrefix(dep.Version, "v")
-			}
-		}
-	}
-	return "gosrt"
-}()
 
 // setTaps replaces all taps: signal number (1-based) -> UDP port on 127.0.0.1.
 func (h *Hub) setTaps(taps map[int]int) error {
@@ -218,7 +203,8 @@ type Hub struct {
 	conns       map[*conn]struct{}
 	rejected    []*Rejected
 	events      []Event
-	lns         []srt.Listener // one per port of cfg.ports(); nil = that port is not open
+	lns         []*bridgeLn // one per port of cfg.ports(); nil = that port is not open
+	handshakes  map[srtSocket]*pendingHandshake // calls past the handshake check, not connected yet
 	lnNote      string         // what the log said last about the ports
 	srtErr      string
 	addresses   statusCache[[]string]
@@ -231,7 +217,8 @@ type Hub struct {
 }
 
 func newHub(cfg *Config, cfgPath string) *Hub {
-	h := &Hub{listenRetry: defaultListenRetry, cfg: cfg, cfgPath: cfgPath, conns: map[*conn]struct{}{}}
+	h := &Hub{listenRetry: defaultListenRetry, cfg: cfg, cfgPath: cfgPath, conns: map[*conn]struct{}{}, handshakes: map[srtSocket]*pendingHandshake{}}
+	go h.watchSRTRejects()
 	h.tapConn, _ = net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
 	for range cfg.Places {
 		h.rt = append(h.rt, newPlaceRT())
@@ -278,32 +265,33 @@ func (h *Hub) start() {
 }
 
 func (h *Hub) startLocked() {
-	sc := srt.DefaultConfig()
-	lat := time.Duration(h.cfg.LatencyMs) * time.Millisecond
-	sc.ReceiverLatency = lat
-	sc.PeerLatency = lat
 	ports := h.cfg.ports()
 	if len(h.lns) != len(ports) { // only after stopLocked
-		h.lns = make([]srt.Listener, len(ports))
+		h.lns = make([]*bridgeLn, len(ports))
 	}
 	errText := ""
 	for i, port := range ports {
 		if h.lns[i] != nil {
 			continue
 		}
-		ln, err := srt.Listen("srt", ":"+strconv.Itoa(port), sc)
+		slot := -1 // one port for all: the stream ID says which signal
+		if h.cfg.perSignal() {
+			slot = i
+		}
+		b := &bridgeLn{}
+		// IPv4 and IPv6 on all interfaces; the latency is the bridge's, both directions
+		ln, err := srtListenSock("", port, srtOptions{LatencyMs: h.cfg.LatencyMs}, func(sock srtSocket, id, peer string) (string, int) {
+			return h.checkHandshake(b, sock, id, peer, slot)
+		})
 		if err != nil {
 			if errText == "" {
 				errText = fmt.Sprintf("UDP %d: %v", port, err)
 			}
 			continue
 		}
-		h.lns[i] = ln
-		slot := -1 // one port for all: the stream ID says which signal
-		if h.cfg.perSignal() {
-			slot = i
-		}
-		go h.acceptLoop(ln, i, slot)
+		b.ln = ln
+		h.lns[i] = b
+		go h.acceptLoop(b, i, slot)
 	}
 	note := fmt.Sprintf("SRT listening on UDP %s, latency at least %d ms", h.cfg.portRange(), h.cfg.LatencyMs)
 	if errText != "" {
@@ -355,33 +343,42 @@ func (h *Hub) stop() {
 func (h *Hub) stopLocked() {
 	lns := h.lns
 	h.lns, h.lnNote = nil, ""
-	for _, ln := range lns {
-		if ln != nil {
-			// Close must be finished before the port is opened again. It needs
-			// nothing we hold; the readers that end now wait for h.mu and tidy up later.
-			ln.Close()
+	for _, b := range lns {
+		if b != nil {
+			// Close must be finished before the port is opened again. A handshake
+			// check that waits for h.mu gives up once closing is set; the readers
+			// that end now wait for h.mu and tidy up later.
+			b.closing.Store(true)
+			b.ln.Close()
 		}
+	}
+	// libsrt (unlike gosrt) keeps accepted connections open when their listener
+	// closes: close them here, so every device is told at once and the port is free.
+	// Safe under h.mu: the listeners are closed, no handshake check waits for it any more.
+	for c := range h.conns {
+		c.sc.Close()
 	}
 }
 
 // acceptLoop takes the requests of one port. idx is its place in h.lns; slot
 // is the signal the port belongs to, or -1 when one port serves all signals.
-func (h *Hub) acceptLoop(ln srt.Listener, idx, slot int) {
+func (h *Hub) acceptLoop(b *bridgeLn, idx, slot int) {
 	for {
-		req, err := ln.Accept2()
+		c, id, err := b.ln.Accept()
 		if err != nil {
-			if !errors.Is(err, srt.ErrListenerClosed) {
+			if !b.closing.Load() {
 				h.mu.Lock()
-				mine := idx < len(h.lns) && h.lns[idx] == ln
+				mine := idx < len(h.lns) && h.lns[idx] == b
 				if mine {
 					h.lns[idx], h.lnNote = nil, ""
 					h.eventf("SRT listener stopped: %v; opening the port again", err)
 				}
 				h.mu.Unlock()
 				if mine {
-					// The port must be free before it can be opened again; this
-					// also closes the connections that hung on the dead listener.
-					ln.Close()
+					// The port must be free before it can be opened again. Connections
+					// of the dead listener end on their own (libsrt timeout, 5 s).
+					b.closing.Store(true)
+					b.ln.Close()
 					h.mu.Lock()
 					if !h.closed && idx < len(h.lns) && h.lns[idx] == nil {
 						h.startLocked()
@@ -391,29 +388,26 @@ func (h *Hub) acceptLoop(ln srt.Listener, idx, slot int) {
 			}
 			return
 		}
-		h.handle(req, slot)
+		h.handleAccepted(c, id, slot)
 	}
 }
 
-func ipOf(a net.Addr) string {
-	if u, ok := a.(*net.UDPAddr); ok {
-		return u.IP.String()
-	}
-	host, _, err := net.SplitHostPort(a.String())
+func ipOf(addr string) string {
+	host, _, err := net.SplitHostPort(addr)
 	if err != nil {
-		return a.String()
+		return addr
 	}
 	return host
 }
 
 // rejectLocked turns the request away and remembers it. Devices retry every
 // second or so, so the same attempt is counted instead of listed again.
-func (h *Hub) rejectLocked(req srt.ConnRequest, code srt.RejectionReason, reason string, canAdd bool) {
+func (h *Hub) rejectLocked(req connRequest, code int, reason string, canAdd bool) {
 	h.rejectSlotLocked(req, code, reason, canAdd, 0, "")
 }
 
 // rejectSlotLocked also says which signal the attempt was for, so its tile can show why.
-func (h *Hub) rejectSlotLocked(req srt.ConnRequest, code srt.RejectionReason, reason string, canAdd bool, slot int, short string) {
+func (h *Hub) rejectSlotLocked(req connRequest, code int, reason string, canAdd bool, slot int, short string) {
 	req.Reject(code)
 	h.noteRejectedLocked(req.StreamId(), ipOf(req.RemoteAddr()), reason, canAdd, slot, short)
 }
@@ -437,14 +431,21 @@ func (h *Hub) noteRejectedLocked(id, addr, reason string, canAdd bool, slot int,
 // passLocked checks the request against the passphrase of the signal and
 // says whether it may go on. where is put in front of the reason, part in
 // front of the short text on the tile of signal i (0-based).
-func (h *Hub) passLocked(req srt.ConnRequest, pass, where string, i int, part string) bool {
+func (h *Hub) passLocked(req connRequest, pass, where string, i int, part string) bool {
+	if req.handshake() {
+		// libsrt checks the passphrase itself right after this and only then
+		// knows whether the device uses one; if it turns the device away,
+		// watchSRTRejects lists the attempt with the texts below.
+		req.expect(passNote{pass: pass, where: where, part: part, slot: i + 1})
+		return true
+	}
 	switch {
 	case pass == "" && req.IsEncrypted():
-		h.rejectSlotLocked(req, srt.REJ_UNSECURE, where+"the device uses a passphrase, the signal has none", false, i+1, part+"device sends a passphrase, none is set")
+		h.rejectSlotLocked(req, rejUnsecure, where+"the device uses a passphrase, the signal has none", false, i+1, part+"device sends a passphrase, none is set")
 	case pass != "" && !req.IsEncrypted():
-		h.rejectSlotLocked(req, srt.REJ_UNSECURE, where+"the signal needs a passphrase, the device sent none", false, i+1, part+"passphrase missing")
+		h.rejectSlotLocked(req, rejUnsecure, where+"the signal needs a passphrase, the device sent none", false, i+1, part+"passphrase missing")
 	case pass != "" && req.SetPassphrase(pass) != nil:
-		h.rejectSlotLocked(req, srt.REJ_BADSECRET, where+"wrong passphrase", false, i+1, part+"wrong passphrase")
+		h.rejectSlotLocked(req, rejBadSecret, where+"wrong passphrase", false, i+1, part+"wrong passphrase")
 	default:
 		return true
 	}
@@ -454,49 +455,48 @@ func (h *Hub) passLocked(req srt.ConnRequest, pass, where string, i int, part st
 // handlePortLocked takes a device on the port of signal i. No stream ID is
 // needed: it starts as a receiver of what the matrix assigns to this signal;
 // as soon as it delivers data it is the input of the signal instead.
-func (h *Hub) handlePortLocked(req srt.ConnRequest, i int) {
+func (h *Hub) handlePortLocked(req connRequest, i int) {
 	if i >= len(h.cfg.Places) {
-		req.Reject(srt.REJ_PEER)
+		req.Reject(rejPeer)
 		return
 	}
 	label := h.cfg.signalLabel(i)
 	if h.cfg.Places[i].Off {
-		h.rejectSlotLocked(req, srt.REJ_PEER, "the signal is switched off", false, i+1, "signal is switched off")
+		h.rejectSlotLocked(req, rejPeer, "the signal is switched off", false, i+1, "signal is switched off")
 		return
 	}
 	if !h.passLocked(req, h.cfg.Places[i].PassIn, label+": ", i, "") {
 		return
 	}
 	sc, err := req.Accept()
-	if err != nil {
-		h.eventf("%s from %s: handshake failed: %v", label, ipOf(req.RemoteAddr()), err)
+	if err != nil { // the handshake check ends here: the connection comes later
 		return
 	}
 	h.nextID++
 	rt := h.rt[i]
 	c := &conn{id: h.nextID, sc: sc, place: label, stream: label, encrypted: h.cfg.Places[i].PassIn != "",
-		addr: req.RemoteAddr().String(), since: time.Now(), rt: rt, probe: newTSProbe()}
+		addr: req.RemoteAddr(), since: time.Now(), rt: rt, probe: newTSProbe()}
 	c.info.Store(&ConnInfo{ID: c.id, Addr: c.addr, Since: c.since.Unix(), Encrypted: c.encrypted})
 	h.conns[c] = struct{}{}
 	c.role.Store(roleForward)
 	rt.fwd[c] = struct{}{}
 	h.rebuildLocked()
+	h.askKeyLocked(h.sourceOfLocked(c), "new receiver") // keyfwd.go
 	h.eventf("connected: %s from %s", label, c.addr)
 	go h.serve(c)
 }
 
-// handle decides about one connection request. slot is the signal of the
-// port it came in on, or -1 when the stream ID has to say it.
-func (h *Hub) handle(req srt.ConnRequest, slot int) {
-	h.mu.Lock()
-	defer h.mu.Unlock()
+// handleLocked decides about one connection request, in the handshake and
+// again once it is connected (srtreq.go). slot is the signal of the port it
+// came in on, or -1 when the stream ID has to say it.
+func (h *Hub) handleLocked(req connRequest, slot int) {
 	if slot >= 0 {
 		h.handlePortLocked(req, slot)
 		return
 	}
 	id, forward := splitStreamID(req.StreamId(), h.cfg.Suffixes)
 	if why := checkPlaceID(id, h.cfg.Suffixes); why != "" {
-		h.rejectLocked(req, srt.REJ_PEER, why, false)
+		h.rejectLocked(req, rejPeer, why, false)
 		return
 	}
 	if h.cfg.whipOn() && id == h.cfg.Whip.ID {
@@ -509,7 +509,7 @@ func (h *Hub) handle(req srt.ConnRequest, slot int) {
 		i, forward, byKey = j, true, true
 	} else if i >= 0 && forward && h.cfg.Places[i].RecvID != "" {
 		// The signal has its own receiver key: the sender key must not open the forward output.
-		h.rejectSlotLocked(req, srt.REJ_PEER, "this signal has its own receiver key; <stream ID>*forward is not accepted", false, i+1, "forward: receiver key needed")
+		h.rejectSlotLocked(req, rejPeer, "this signal has its own receiver key; <stream ID>*forward is not accepted", false, i+1, "forward: receiver key needed")
 		return
 	}
 	pending := false // unknown key while the original is off: a signal only once the device sends
@@ -517,14 +517,20 @@ func (h *Hub) handle(req srt.ConnRequest, slot int) {
 		free := h.cfg.freeSlot()
 		switch {
 		case free < 0:
-			h.rejectLocked(req, srt.REJ_PEER, fmt.Sprintf("unknown stream ID, and all %d signals are taken", h.cfg.Slots), false)
+			h.rejectLocked(req, rejPeer, fmt.Sprintf("unknown stream ID, and all %d signals are taken", h.cfg.Slots), false)
 			return
 		case !h.cfg.AcceptAny:
-			h.rejectLocked(req, srt.REJ_PEER, "unknown stream ID", true)
+			h.rejectLocked(req, rejPeer, "unknown stream ID", true)
 			return
 		case req.IsEncrypted():
 			// A new signal has no passphrase yet: do not take a place for an attempt that cannot succeed.
-			h.rejectLocked(req, srt.REJ_UNSECURE, "unknown stream ID, and the device uses a passphrase", true)
+			h.rejectLocked(req, rejUnsecure, "unknown stream ID, and the device uses a passphrase", true)
+			return
+		case req.handshake():
+			// A new signal is taken only once the device is connected. libsrt
+			// turns it away if it uses a passphrase (a new signal has none).
+			req.expect(passNote{unknown: true})
+			req.Accept()
 			return
 		}
 		if h.cfg.NoOriginal && !forward {
@@ -536,7 +542,7 @@ func (h *Hub) handle(req srt.ConnRequest, slot int) {
 			i = free
 			old := h.cfg.Places[i]
 			if err := h.storePlaceLocked(i, Place{ID: id, Name: old.Name, Source: old.Source, Auto: true}); err != nil {
-				req.Reject(srt.REJ_PEER)
+				req.Reject(rejPeer)
 				return
 			}
 			h.eventf("signal %d is now %q, set by a connection from %s", i+1, id, ipOf(req.RemoteAddr()))
@@ -547,7 +553,7 @@ func (h *Hub) handle(req srt.ConnRequest, slot int) {
 	pass, part := "", ""
 	if !pending && h.cfg.Places[i].Off {
 		// Switched off on its tile: sender, original and forward are all turned away.
-		h.rejectSlotLocked(req, srt.REJ_PEER, "the signal is switched off", false, i+1, "signal is switched off")
+		h.rejectSlotLocked(req, rejPeer, "the signal is switched off", false, i+1, "signal is switched off")
 		return
 	}
 	if !pending {
@@ -561,8 +567,7 @@ func (h *Hub) handle(req srt.ConnRequest, slot int) {
 		return
 	}
 	sc, err := req.Accept()
-	if err != nil {
-		h.eventf("%q from %s: handshake failed: %v", req.StreamId(), ipOf(req.RemoteAddr()), err)
+	if err != nil { // the handshake check ends here: the connection comes later
 		return
 	}
 	h.nextID++
@@ -575,7 +580,7 @@ func (h *Hub) handle(req srt.ConnRequest, slot int) {
 	}
 	quiet := h.turnedAwayLocked(req.StreamId(), ipOf(req.RemoteAddr()))
 	c := &conn{id: h.nextID, sc: sc, place: place, stream: req.StreamId(), forward: forward, encrypted: pass != "",
-		addr: req.RemoteAddr().String(), since: time.Now(), rt: rt, probe: newTSProbe(), pending: pending, quiet: quiet}
+		addr: req.RemoteAddr(), since: time.Now(), rt: rt, probe: newTSProbe(), pending: pending, quiet: quiet}
 	c.info.Store(&ConnInfo{ID: c.id, Addr: c.addr, Since: c.since.Unix(), Encrypted: c.encrypted})
 	h.conns[c] = struct{}{}
 	if forward {
@@ -591,6 +596,9 @@ func (h *Hub) handle(req srt.ConnRequest, slot int) {
 		}
 	}
 	h.rebuildLocked()
+	if !pending && !(h.cfg.NoOriginal && !forward) {
+		h.askKeyLocked(h.sourceOfLocked(c), "new receiver") // keyfwd.go; it may also be a sender: harmless
+	}
 	if !quiet {
 		h.eventf("connected: %q from %s", req.StreamId(), c.addr)
 	}
@@ -661,15 +669,22 @@ func (h *Hub) serve(c *conn) {
 		if err != nil {
 			return
 		}
+		if n > 0 && c.role.Load() != roleSender && isKeyRequest(buf[:n]) {
+			// A receiver asks for a key picture (keyfwd.go): not data, it does not make it a sender.
+			h.mu.Lock()
+			h.askKeyLocked(h.sourceOfLocked(c), "asked by receiver "+c.addr)
+			h.mu.Unlock()
+			continue
+		}
 		if n == 0 || c.forward {
-			continue // a forward output only receives; data from it is ignored
+			continue // a forward output only receives; other data from it is ignored
 		}
 		now := time.Now().UnixNano()
 		c.lastData.Store(now)
 		if c.role.Load() != roleSender && !h.promote(c) {
 			return
 		}
-		pkt := buf[:n] // gosrt copies the bytes in Write
+		pkt := buf[:n] // libsrt copies the bytes in Write
 		c.probe.feed(pkt)
 		if t := c.rt.tap.Load(); t != nil && now < t.until && h.tapConn != nil {
 			// Plain UDP on this PC: if SRT Bridge Output is not listening, the packet is simply lost.
@@ -691,7 +706,7 @@ func (h *Hub) waitForSender(c *conn, i int) {
 		return
 	}
 	if c.pending { // an unknown key that only listens: it took no signal and gets none
-		h.noteRejectedLocked(c.stream, ipOf(c.sc.RemoteAddr()), "unknown stream ID, and the device only listens while receiving the original is off: an old receiver key?", false, 0, "")
+		h.noteRejectedLocked(c.stream, ipOf(c.addr), "unknown stream ID, and the device only listens while receiving the original is off: an old receiver key?", false, 0, "")
 		c.why.CompareAndSwap(nil, &whyUnknown)
 		go c.sc.Close()
 		return
@@ -699,9 +714,10 @@ func (h *Hub) waitForSender(c *conn, i int) {
 	if !h.cfg.NoOriginal { // switched on again meanwhile: it is a receiver of the original after all
 		c.rt.subs[c] = struct{}{}
 		h.rebuildLocked()
+		h.askKeyLocked(c.rt, "new receiver")
 		return
 	}
-	h.noteRejectedLocked(c.stream, ipOf(c.sc.RemoteAddr()), "receiving the original is switched off: the device sent nothing", false, i+1, "original is off: receiver turned away")
+	h.noteRejectedLocked(c.stream, ipOf(c.addr), "receiving the original is switched off: the device sent nothing", false, i+1, "original is off: receiver turned away")
 	c.why.CompareAndSwap(nil, &whyNoOrig)
 	go c.sc.Close()
 }
@@ -739,7 +755,7 @@ func (h *Hub) promote(c *conn) bool {
 		return false // the signal was cleared or renamed meanwhile
 	}
 	if c.rt == h.whip.rt {
-		h.noteRejectedLocked(c.stream, ipOf(c.sc.RemoteAddr()), "the WHIP signal gets its input over WHIP only; this stream ID is for receivers", false, whipSlotLocked(h), "SRT sender on the WHIP signal turned away")
+		h.noteRejectedLocked(c.stream, ipOf(c.addr), "the WHIP signal gets its input over WHIP only; this stream ID is for receivers", false, whipSlotLocked(h), "SRT sender on the WHIP signal turned away")
 		return false
 	}
 	if c.pending && !h.claimLocked(c) {
@@ -753,7 +769,7 @@ func (h *Hub) promote(c *conn) bool {
 			// Also on the tile: a device that keeps trying shows up there as an error.
 			for i, rt := range h.rt {
 				if rt == c.rt {
-					h.noteRejectedLocked(c.stream, ipOf(c.sc.RemoteAddr()), "second sender: "+old.addr+" is already sending on this signal", false, i+1, "second sender turned away")
+					h.noteRejectedLocked(c.stream, ipOf(c.addr), "second sender: "+old.addr+" is already sending on this signal", false, i+1, "second sender turned away")
 				}
 			}
 			return false
@@ -775,7 +791,7 @@ func (h *Hub) promote(c *conn) bool {
 // claimLocked gives a pending connection (unknown key, original off) its
 // signal now that it sends: the next free one, as for every new stream ID.
 func (h *Hub) claimLocked(c *conn) bool {
-	ip := ipOf(c.sc.RemoteAddr())
+	ip := ipOf(c.addr)
 	i := h.cfg.slot(c.place)
 	switch {
 	case i >= 0 && h.cfg.Places[i].Off:
@@ -866,24 +882,32 @@ func (h *Hub) statsLoop() {
 		}
 		h.mu.Unlock()
 		for _, c := range list {
-			c.sc.Stats(&c.stats)
-			s := &c.stats
-			info := &ConnInfo{ID: c.id, Addr: c.addr, Since: c.since.Unix(), RTTMs: s.Instantaneous.MsRTT, Encrypted: c.encrypted}
+			s, ok := c.sc.Stats()
+			if !ok {
+				continue // closed meanwhile
+			}
+			info := &ConnInfo{ID: c.id, Addr: c.addr, Since: c.since.Unix(), RTTMs: s.rttMs, Encrypted: c.encrypted}
 			role := c.role.Load()
+			bytes := s.bytesSent
 			if role == roleSender {
-				info.Mbps = s.Interval.MbpsRecvRate
-				info.Pkts = s.Accumulated.PktRecv
-				info.Loss = s.Accumulated.PktRecvLoss
-				info.Drops = s.Accumulated.PktRecvDrop
-				info.LatencyMs = s.Instantaneous.MsRecvTsbPdDelay
+				bytes = s.bytesRecv
+				info.Pkts = s.pktRecv
+				info.Loss = s.pktRcvLoss
+				info.Drops = s.pktRcvDrop
+				info.LatencyMs = uint64(s.rcvTsbPdMs)
 				info.Media = c.probe.out.Load()
 			} else {
-				info.Mbps = s.Interval.MbpsSendRate
-				info.Pkts = s.Accumulated.PktSent
-				info.Loss = s.Accumulated.PktRetrans
-				info.Drops = s.Accumulated.PktSendDrop
-				info.LatencyMs = s.Instantaneous.MsSendTsbPdDelay
+				info.Pkts = s.pktSent
+				info.Loss = s.pktRetrans
+				info.Drops = s.pktSndDrop
+				info.LatencyMs = uint64(s.sndTsbPdMs)
 			}
+			// Mbit/s over the last tick (libsrt counts from the start of the connection)
+			now := time.Now()
+			if d := now.Sub(c.lastAt).Seconds(); !c.lastAt.IsZero() && d > 0 && bytes >= c.lastBytes {
+				info.Mbps = float64(bytes-c.lastBytes) * 8 / 1e6 / d
+			}
+			c.lastBytes, c.lastAt = bytes, now
 			r := c.recent(counts{info.Pkts, info.Loss, info.Drops}, role)
 			info.RecentPkts, info.RecentLoss, info.RecentDrops = r.pkts, r.loss, r.drops
 			c.info.Store(info)
@@ -898,6 +922,7 @@ type PlaceState struct {
 	Port int `json:"port"` // UDP port devices use for this signal
 	Place
 	Starts    int         `json:"starts"`
+	KeyAsked  int         `json:"keyAsked"` // key picture requests passed to the sender (keyfwd.go)
 	Sender    *ConnInfo   `json:"sender"`
 	Receivers []*ConnInfo `json:"receivers"`
 	Forward   []*ConnInfo `json:"forward"`
@@ -905,7 +930,7 @@ type PlaceState struct {
 
 type State struct {
 	Version    string          `json:"version"`
-	SRTVer     string          `json:"srtVersion"` // SRT version the library speaks and expects at least
+	SRTVer     string          `json:"srtVersion"` // version of the loaded libsrt (srt.dll)
 	SRTLib     string          `json:"srtLibrary"` // the library and its version
 	Sys        SysState        `json:"sys"`
 	SRTPort    int             `json:"srtPort"`
@@ -944,7 +969,8 @@ func (h *Hub) state() *State {
 	addresses := h.addresses.get("", localAddresses)
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	st := &State{Version: version, SRTVer: srtVersion, SRTLib: srtLibrary, Sys: sysSnapshot(), SRTPort: h.cfg.SRTPort, PortMode: h.cfg.PortMode, PortRange: h.cfg.portRange(), LatencyMs: h.cfg.LatencyMs,
+	srtVer := srtVersionText()
+	st := &State{Version: version, SRTVer: srtVer, SRTLib: "libsrt " + srtVer, Sys: sysSnapshot(), SRTPort: h.cfg.SRTPort, PortMode: h.cfg.PortMode, PortRange: h.cfg.portRange(), LatencyMs: h.cfg.LatencyMs,
 		Suffixes: append([]string{}, h.cfg.Suffixes...), AcceptAny: h.cfg.AcceptAny, NoOrig: h.cfg.NoOriginal, Slots: h.cfg.Slots, PublicIP: h.cfg.PublicIP,
 		SRTError: h.srtErr, Addresses: addresses, ConfigFile: configFile, LogFile: logFile, Places: []*PlaceState{}}
 	for i, p := range h.cfg.Places {
@@ -953,7 +979,7 @@ func (h *Hub) state() *State {
 		if h.cfg.perSignal() {
 			port += i
 		}
-		ps := &PlaceState{Slot: i + 1, Port: port, Place: *p, Starts: rt.starts, Receivers: infos(rt.subs), Forward: infos(rt.fwd)}
+		ps := &PlaceState{Slot: i + 1, Port: port, Place: *p, Starts: rt.starts, KeyAsked: rt.key.sent, Receivers: infos(rt.subs), Forward: infos(rt.fwd)}
 		if rt.sender != nil {
 			ps.Sender = rt.sender.info.Load()
 		}

@@ -1,0 +1,10 @@
+SRT Bridge 0.6.0 · 3. Dezember 2026
+
+- SRT läuft jetzt über die Bibliothek von Haivision (libsrt 1.5.7, als srt.dll mitgeliefert, Lizenz MPL-2.0, mit mbedTLS für die Verschlüsselung) statt über gosrt. Oben steht «libsrt 1.5.7».
+- Behoben: gosrt verwarf bei grossen 4K-Bildern still Pakete, sobald seine Warteschlange voll war. Gemessen mit 4K50 und 50 Mbit/s über die Bridge: 0 Verluste, 0 Drops.
+- Schlüsselbild auf Anforderung geht jetzt durch die Bridge: Ein fastvideo Receiver, dessen Decoder neu startet, bekommt wieder Bild. Ein neuer Empfänger (auch vMix) löst selbst eine Anforderung aus. Pro Signal geht höchstens eine Anforderung alle 2 s an den Sender. Im laufenden Betrieb kommt kein zusätzliches Schlüsselbild.
+- Ein Receiver auf der blanken Stream-ID, der ein Schlüsselbild anfordert, wird nicht mehr als «zweiter Sender» getrennt.
+- Eine unbekannte Stream-ID belegt ein freies Signal erst, wenn die Verbindung wirklich steht.
+- Passphrase-Fehler stehen wie bisher auf der Kachel («passphrase missing», «wrong passphrase», «device sends a passphrase, none is set»).
+- Beim Beenden und beim Wechsel des Ports trennt die Bridge alle Geräte sofort.
+- Bedienung, Matrix, WHIP, Bridge Output und Fernzugang bleiben unverändert.

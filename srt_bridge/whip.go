@@ -26,7 +26,6 @@ import (
 	"syscall"
 	"time"
 
-	srt "github.com/datarhei/gosrt"
 )
 
 const whipExeName = "srt-bridge-whip.exe"
@@ -132,28 +131,27 @@ func (h *Hub) whipLive() bool {
 
 // handleWhipLocked takes a device on the stream ID of the WHIP signal: it can
 // only receive the original. The input comes over WHIP; there is no forward output.
-func (h *Hub) handleWhipLocked(req srt.ConnRequest, forward bool) {
+func (h *Hub) handleWhipLocked(req connRequest, forward bool) {
 	slot := whipSlotLocked(h)
 	if forward {
-		h.rejectSlotLocked(req, srt.REJ_PEER, "the WHIP signal has no forward output; use its stream ID to receive it", false, slot, "WHIP: no forward output")
+		h.rejectSlotLocked(req, rejPeer, "the WHIP signal has no forward output; use its stream ID to receive it", false, slot, "WHIP: no forward output")
 		return
 	}
 	if h.cfg.Whip.Off {
-		h.rejectSlotLocked(req, srt.REJ_PEER, "the WHIP signal is switched off", false, slot, "signal is switched off")
+		h.rejectSlotLocked(req, rejPeer, "the WHIP signal is switched off", false, slot, "signal is switched off")
 		return
 	}
 	if !h.passLocked(req, h.cfg.Whip.Pass, "WHIP: ", slot-1, "") {
 		return
 	}
 	sc, err := req.Accept()
-	if err != nil {
-		h.eventf("%q from %s: handshake failed: %v", req.StreamId(), ipOf(req.RemoteAddr()), err)
+	if err != nil { // the handshake check ends here: the connection comes later
 		return
 	}
 	h.nextID++
 	quiet := h.turnedAwayLocked(req.StreamId(), ipOf(req.RemoteAddr()))
 	c := &conn{id: h.nextID, sc: sc, place: h.cfg.Whip.ID, stream: req.StreamId(), encrypted: h.cfg.Whip.Pass != "",
-		addr: req.RemoteAddr().String(), since: time.Now(), rt: h.whip.rt, probe: newTSProbe(), quiet: quiet}
+		addr: req.RemoteAddr(), since: time.Now(), rt: h.whip.rt, probe: newTSProbe(), quiet: quiet}
 	c.info.Store(&ConnInfo{ID: c.id, Addr: c.addr, Since: c.since.Unix(), Encrypted: c.encrypted})
 	h.conns[c] = struct{}{}
 	c.role.Store(roleReceiver)
