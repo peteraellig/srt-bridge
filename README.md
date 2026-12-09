@@ -61,7 +61,7 @@ Example: 8 channels at 10 Mbit/s, each sent to 2 receivers over the internet, ne
 
 1. Download the Windows installer from the [latest release](https://github.com/peteraellig/srt-bridge/releases/latest), run it and open **SRT Bridge**.
 2. In **Setup**, check the SRT port (default **21101**). Allow inbound UDP traffic on that port. If the bridge PC is behind a router, forward the same UDP port to the PC.
-3. Set the encoder to **Caller** and enter the bridgeâ€™s public address, port and sender stream ID. Once connected, its tile on **Main** shows **LIVE**.
+3. Set the encoder to **Caller** and enter the bridge's public address, port and sender stream ID. Once connected, its tile on **Main** shows **LIVE**.
 4. Click **Links** on the tile and copy the forward receiver URL to the decoder. Set the decoder to **Caller**. Use **Matrix** to choose which input it receives.
 
 The **Help** tab explains stream IDs, routing and remote access.
