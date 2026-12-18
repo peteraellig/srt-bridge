@@ -1,7 +1,5 @@
 # <img src="docs/logo.png" width="96" alt=""> fastvideo SRT bridge 0.6.1 (up to 4K)
 
-**[Download fastvideo SRT Bridge for macOS 0.62 Beta](https://github.com/peteraellig/srt-bridge-macos)** (Apple silicon and Intel, macOS 13 or later).
-
 Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview of the package.
 
 The fastvideo SRT package includes three Windows applications. The bridge routes streams between the two endpoints. Each application has its own download.
