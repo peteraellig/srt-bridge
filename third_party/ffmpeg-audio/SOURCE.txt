@@ -1,0 +1,9 @@
+FFmpeg 8.0 (tag n8.0), sound only: avcodec-62.dll and avutil-60.dll with FFmpeg's own AAC encoder and decoder.
+Licence: GNU LGPL 2.1 or later (COPYING.LGPLv2.1). FFmpeg is a trademark of Fabrice Bellard. FFmpeg is not changed.
+
+Source: https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n8.0.zip
+The archive used (FFmpeg-n8.0.zip) and the build script (build.sh) with all settings are in the project:
+https://github.com/peteraellig/srt-bridge, folder third_party/ffmpeg-audio.
+SHA256 of the archive: 775db720f4821967c360b7cecb277540a9eb8d72a9af1cd7c1d2849c4c8c881c
+
+Both DLLs can be replaced by other builds of the same versions (avcodec 62, avutil 60).

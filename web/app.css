@@ -1,0 +1,284 @@
+/* The look of FastIntercom's control center: night-blue desk, navy cards with a light-blue ring. */
+:root {
+  --bg: #0b1220; --side: #0e1830; --card: #1d2e50; --card2: #2d4b80;
+  --line: #3d5a96; --ring: #3b6fd0; --edge: #8cbcff;
+  --text: #e6edf7; --dim: #8fa0bf; --accent: #3b82f6; --accent2: #7fb0ff; --action: #2158c7;
+  --ok: #34c58a; --ok-fill: #14503a; --ok-text: #7bf0c0;
+  --bad: #e06666; --bad-fill: #5a1c26; --bad-text: #ffb3bb;
+  --amber: #e0a030;
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--edge); outline-offset: 2px; }
+::selection { background: var(--ring); color: #fff; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.app { min-height: 100vh; }
+/* Menu, status and system values at the top, so the tiles get the whole width.
+   The bar stays where it is while the page scrolls. */
+.side { background: var(--side); border-bottom: 1px solid #16233f; padding: 8px 22px 10px; position: sticky; top: 0; z-index: 5;
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px 22px; }
+.brand { font-size: 19px; color: var(--accent2); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.brand img { display: block; flex: none; }
+.brand b { color: #fff; font-weight: 700; }
+.side .wordmark { justify-self: center; display: block; height: 24px; width: auto; max-width: 100%; }
+/* The listening badge sits at the right end of the value strip, small enough not to make it taller. */
+.resources .chBadge { margin-left: auto; padding: 0 12px; font-size: 12px; line-height: 16px; border-radius: 9px; }
+.credit { font-size: 12px; color: var(--dim); text-align: right; margin-bottom: 2px; white-space: nowrap; }
+nav { display: flex; gap: 2px; }
+nav button { background: transparent; border: 0; color: var(--text); padding: 7px 14px; border-radius: 10px; font-size: 15px; cursor: pointer; }
+nav button.on { background: #1d3262; }
+/* All system values in one strip; each keeps its place, the values are wide enough for their longest text. */
+.resources { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 12px; border: 1px solid #22355e; border-radius: 10px; background: #1a2a4a; }
+.resources > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.resources > div.sepRow { border-left: 1px solid #2c426f; padding-left: 16px; }
+.resources span { font-size: 10px; text-transform: uppercase; letter-spacing: .4px; color: var(--dim); white-space: nowrap; flex: none; }
+.resources strong { font-size: 13px; font-weight: 650; white-space: nowrap; }
+/* Room for the widest value, so the strip never changes length while the figures change. */
+#sideLive { min-width: 3.4em; } #sideRecv { min-width: 1.8em; } #sideIn, #sideRate { min-width: 6.6em; }
+#sideCpu { min-width: 2.7em; } #sideCpuProc { min-width: 3.1em; } #sideRam { min-width: 7.3em; } #sideRamProc { min-width: 3.8em; }
+
+main { padding: 16px 22px 40px; min-width: 0; }
+h2 { margin: 0; font-size: 16px; }
+.dim { color: var(--dim); font-weight: 400; }
+.small { font-size: 12px; }
+#clock { font: 600 24px/1 ui-monospace, Consolas, monospace; letter-spacing: 1px; color: #fff; white-space: nowrap; }
+.chBadge { padding: 4px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; letter-spacing: .5px;
+  background: #3d2f0c; color: #ffd27a; border: 1px solid var(--amber); max-width: min(46vw, 520px); overflow-wrap: anywhere; text-align: center; }
+.chBadge.ok { background: #12402f; color: var(--ok-text); border-color: #2fc486; }
+.chBadge.bad { background: #3a1518; color: #ff9b9b; border-color: #e5483c; }
+
+.card { background: var(--card); border: 2px solid var(--ring); border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+.card.narrow { max-width: 760px; }
+.cardHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; min-height: 38px; }
+/* A status note sits next to the card title and never opens a new line: nothing jumps. */
+.titleNote { margin-left: 12px; font-size: 13px; font-weight: 400; color: var(--ok-text); }
+.titleNote.err, .err { color: var(--bad); }
+/* Fixed hints in a card head (Outputs: OMT and NDI), spread over the free space right of the title. */
+.headHints { flex: 1 1 520px; display: flex; justify-content: space-around; gap: 24px; font-size: 13px; color: var(--dim); }
+.headHints span { max-width: 460px; }
+.headHints a { color: inherit; }
+label { display: block; color: var(--dim); font-size: 13px; margin-bottom: 10px; }
+select, input { width: 100%; margin-top: 4px; padding: 8px 10px; color: var(--text); background: #0b1428; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+button { font: inherit; color: var(--text); background: var(--card2); border: 2px solid var(--edge); border-radius: 10px; padding: 7px 14px; cursor: pointer; }
+button.primary { background: var(--action); border-color: var(--action); }
+button.sm { padding: 4px 10px; font-size: 13px; border-width: 1px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; margin-top: 14px; }
+.fields2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+code { background: #0b1428; padding: 1px 6px; border-radius: 6px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.leg { font-size: 13px; color: var(--dim); margin-top: 10px; }
+
+.fields3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
+.noteBar { height: 20px; margin: -8px 0 4px; }
+.noteBar .titleNote { margin-left: 2px; }
+
+/* Signal tiles: at most four in a row, none narrower than 280 px (fewer per row instead).
+   Every line keeps its place whether there is a value or not. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(280px, calc((100% - 36px) / 4)), 1fr)); gap: 12px; margin-bottom: 16px; }
+/* With the WHIP input: the signals keep their 4 columns, the WHIP tile stands to the
+   right of them as a fifth column over all their rows (the rows are set in app.js).
+   On narrow screens it is simply the last tile. */
+@media (min-width: 1500px) {
+  .tiles.withWhip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tiles.withWhip .tile.whip { grid-column: 5; grid-row: 1 / span var(--whipRows, 2); align-content: start; }
+}
+.tile { background: var(--card); border: 2px solid var(--ring); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-card); display: grid; gap: 8px; min-width: 0; }
+.tile.free { border-color: #2c426f; background: #17243f; }
+/* Connected: a calm dark green instead of the blue. The lamp and the word LIVE still say it without colour. */
+.tile.live { background: #15392c; border-color: #2e9d70; }
+.tile.live .stats .sep { background: #2a5e4a; }
+.tile.live .stats dt, .tile.live .stats .out span { color: #9dc4b3; }
+.tile.live .idRow { border-color: #2e7d5c; }
+.tileHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.tileHead .no { font: 600 17px/1 ui-monospace, Consolas, monospace; color: var(--accent2); }
+.tileHead .name { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The lamp says its state in words too, and differs in shape: filled, ring, dashed ring. */
+.lamp { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .6px; color: var(--dim); white-space: nowrap; }
+.lamp i { width: 16px; height: 16px; border-radius: 4px; border: 2px dashed #5d6f92; }
+.lamp.wait { color: #ffd27a; } .lamp.wait i { border: 3px solid var(--amber); }
+.lamp.live { color: var(--ok-text); } .lamp.live i { border: 2px solid #b8ffe0; background: var(--ok); box-shadow: 0 0 8px rgba(52, 197, 138, .7); }
+.idRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; background: #0b1428; border: 1px solid var(--line); border-radius: 10px; padding: 4px 4px 4px 10px; min-height: 36px; }
+.idRow .sid { font: 600 14px/1.2 ui-monospace, Consolas, monospace; color: #ffd27a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idRow .sid.none { color: var(--dim); font-weight: 400; font-family: inherit; }
+.stats { display: grid; grid-template-columns: 94px minmax(0, 1fr); gap: 1px 8px; font-size: 13px; margin: 0; }
+.stats dt { color: var(--dim); }
+.stats dd { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats dd.big { font-weight: 700; font-size: 15px; }
+.stats dd.warn { color: #ffd27a; font-weight: 700; }
+.stats dd.bad, .logTable td.bad { color: var(--bad-text); font-weight: 700; }
+.stats .sep { grid-column: 1 / 3; height: 1px; background: #2c426f; margin: 4px 0; }
+.stats .out { grid-column: 1 / 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats .out span { color: var(--dim); }
+.stats .out b { font-weight: 400; }
+.tileActs { display: flex; gap: 6px; flex-wrap: nowrap; }
+.tileActs button { flex: 1 1 auto; white-space: nowrap; }
+/* Links and Edit small on the left, Reset and the power switch wide on the right. */
+.tileActs button.narrow { flex: 0 0 auto; padding: 4px 8px; }
+.tileActs button.wide { flex: 1 1 0; min-width: 0; }
+.tileActs button.resetBtn.armed { border-color: var(--amber); color: #ffd27a; font-weight: 700; }
+.tileActs button.powerBtn { color: var(--bad-text); border-color: #8a3a46; }
+.tileActs button.powerBtn.isOff { color: #fff; background: #8a2633; border-color: var(--bad); font-weight: 700; }
+/* Switched off: dark red, and the lamp says OFF with a crossed square, so it is clear without colour. */
+.tile.off { background: var(--bad-fill); border-color: var(--bad); }
+.tile.off .stats .sep { background: #7a3440; }
+.tile.off .idRow { border-color: #8a3a46; }
+.lamp.bad { color: var(--bad-text); }
+.lamp.bad i { border: 2px solid var(--bad); background: linear-gradient(45deg, transparent 43%, var(--bad-text) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--bad-text) 43% 57%, transparent 57%); }
+button:disabled { opacity: .4; cursor: default; }
+
+h3 { margin: 18px 0 8px; font-size: 14px; color: var(--accent2); }
+.cardHead + h3 { margin-top: 0; }
+.stepRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; min-height: 40px; }
+.stepRow input { margin: 0; }
+.stepRow .lamp { font-size: 13px; letter-spacing: 0; white-space: normal; }
+.stepRow .lamp.bad { color: var(--bad-text); } .stepRow .lamp.bad i { border: 3px solid var(--bad); border-radius: 50%; }
+.stepText { margin: 0; font-size: 14px; }
+/* Port and its firewall rule on one line, set apart in a frame so the button is not taken for «save». */
+.portLine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 14px; align-items: end; margin-bottom: 10px; }
+.portLine label { margin-bottom: 0; }
+.fwBox { border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px 6px 10px; background: #172744; }
+.fwHead { display: block; font-size: 12px; color: var(--dim); }
+.fwInline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 30px; }
+.fwInline .lamp { font-size: 12px; letter-spacing: 0; white-space: normal; }
+.fwInline .lamp.bad { color: var(--bad-text); } .fwInline .lamp.bad i { border: 3px solid var(--bad); border-radius: 50%; }
+#ipHint { min-height: 2.9em; }
+.sdRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 40px; }
+.sdRow .lamp { font-size: 13px; letter-spacing: 0; white-space: normal; }
+#sdBtn.armed { border-color: var(--amber); color: #ffd27a; font-weight: 700; }
+#sdBtn.pending { background: #8a2633; border-color: var(--bad); color: #fff; font-weight: 700; }
+.whKeyRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.whKeyRow input { margin: 0; }
+.whState { margin-bottom: 6px; }
+.tile.whip .no { color: #ffd27a; }
+.genKey { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; margin-bottom: 14px; }
+.genKey code { font-size: 17px; padding: 8px 12px; color: #ffd27a; overflow-wrap: anywhere; user-select: all; min-height: 40px; }
+.genUse { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.genUse label { margin: 0; }
+.genUse.rxUse { grid-template-columns: minmax(0, 1fr) auto auto; }
+/* Sender key and receiver key side by side; one below the other on a narrow window. */
+.keyGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 0 16px; max-width: 1500px; }
+#genHelp, #rxHelp { min-height: 3em; }
+/* Remote access: help texts keep their height, so nothing below moves when they change. */
+#rmHelp { min-height: 4.5em; }
+#rmPassForm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+code.fp { overflow-wrap: anywhere; font-size: 11px; }
+/* Peter's wish: the certificate texts in orange, so they are not overlooked. */
+.certNote, .certNote code.fp { color: var(--amber); }
+.certFirst { margin: 0 0 8px; }
+#loginDlg label { display: block; }
+/* Checkboxes: the box, then the words, on one line. */
+.check { display: flex; align-items: center; gap: 10px; margin: 8px 0; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent2); }
+/* Outputs: one row per signal. */
+.opTable td { vertical-align: middle; }
+.opTable select, .opTable input { margin: 0; }
+.opTable .opSel { width: 230px; }
+.opTable .opName { width: 190px; }
+.opTable td.dec { font-size: 13px; overflow-wrap: anywhere; }
+.opTable td.dec.bad { color: var(--bad-text); }
+.opTable .sigLamp { white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+#opInfo, #opPathHelp, #asHelp { min-height: 1.5em; }
+.logTable.rxTable td { padding: 3px 10px; font-size: 13px; line-height: 1.35; }
+.rxTable code { padding: 0 6px; }
+.rxTable code { color: #ffd27a; overflow-wrap: anywhere; }
+/* Help: the picture next to the introduction, texts at a readable size. */
+.helpIntro { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 1500px; }
+.helpIntro img { width: 100%; height: auto; border-radius: 10px; display: block; }
+@media (max-width: 1000px) { .helpIntro { grid-template-columns: 1fr; } .helpIntro img { max-width: 440px; } }
+.help h2 { margin-bottom: 8px; }
+.help h2 ~ h2 { margin-top: 18px; }
+.help h3 { margin: 16px 0 6px; }
+.help p, .help li, .help dd { font-size: 14px; color: var(--text); }
+.help p { margin: 0 0 8px; }
+.help ul, .help ol { margin: 0; padding-left: 20px; }
+.help li { margin-bottom: 5px; }
+.help code { color: #ffd27a; }
+.helpList { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; }
+.helpList dt { color: var(--accent2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.helpList dd { margin: 0; }
+/* The settings run across the whole width under both cards, so the page needs no scrolling. */
+.keyGrid + .card { max-width: 1500px; }
+.keyGrid + .card .cardHead { margin-bottom: 6px; }
+.keyFields { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; }
+.keyFields label { margin-bottom: 0; }
+.keyFields + p { margin: 10px 0 0; }
+
+/* Matrix */
+/* Inputs left, forward outputs right, a cable for every crosspoint (Peter 2026-12-21).
+   Each connected input has its own colour (9, then they repeat); its outputs and cables share it.
+   Not by colour alone: filled dot = connected, empty ring = not, and every output names its input. */
+.mxw { position: relative; display: grid; grid-template-columns: minmax(260px, 420px) minmax(160px, 1fr) minmax(260px, 420px); margin: 6px 0 10px; }
+.mxCol { display: flex; flex-direction: column; gap: 7px; z-index: 2; }
+.mxCol h3 { margin: 0 0 2px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--dim); }
+.mxPort { position: relative; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 12px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; cursor: grab; user-select: none; transition: opacity .12s; }
+.mxPort:hover { border-color: var(--edge); }
+.mxPort .no { font-family: ui-monospace, Consolas, monospace; color: var(--accent2); font-weight: 700; min-width: 2.2em; }
+.mxOut .mxPort .no { min-width: 5.6em; }
+.mxPort .nm { flex: 1; min-width: 0; }
+.mxPort .nm b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mxPort .nm small { display: block; font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mxPort .nm small.live { color: var(--ok-text); }
+.mxPort .cnt { font-size: 13px; color: var(--dim); white-space: nowrap; }
+.mxPort .allBtn { padding: 2px 8px; font-size: 11px; border-radius: 6px; }
+.mxDot { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--edge); background: var(--bg); cursor: crosshair; }
+.mxIn .mxDot { right: -8px; } .mxOut .mxDot { left: -8px; }
+.mxDot.on { background: var(--edge); }
+.mxPort.con { background: var(--c); border-color: var(--c); }
+.mxPort.con .no, .mxPort.con .nm b, .mxPort.con .nm small, .mxPort.con .cnt { color: #0b1220; }
+.mxPort.con .nm b { font-weight: 700; }
+.mxPort.con .mxDot { border-color: #0b1220; } .mxPort.con .mxDot.on { background: #0b1220; }
+.mxPort.sel { outline: 3px solid #fff; outline-offset: 1px; }
+.mxPort.dim { opacity: .3; }
+#mxSvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+#mxSvg path { fill: none; stroke-width: 3; opacity: .85; pointer-events: stroke; cursor: pointer; transition: opacity .12s, stroke-width .12s; }
+#mxSvg path.whip { stroke-dasharray: 9 5; }
+#mxSvg.focus path { opacity: .1; }
+#mxSvg.focus path.hl, #mxSvg path:hover { opacity: 1; stroke-width: 5; }
+#mxSvg path.hit { stroke: transparent; stroke-width: 18 !important; opacity: 1 !important; }
+#mxSvg path.over { opacity: 1; stroke-width: 5; }
+#mxSvg path.drag { stroke: #fff; stroke-dasharray: 4 4; opacity: 1; }
+/* Help texts that change with the port mode keep their room, so nothing below them moves. */
+#setHelp { min-height: 53px; }
+#editHelp { min-height: 35px; }
+/* Tables */
+.tableWrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.tableWrap.tall { max-height: calc(100vh - 230px); }
+.logTable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.logTable th, .logTable td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #22355e; vertical-align: top; }
+.logTable tr:last-child td { border-bottom: 0; }
+.logTable th { position: sticky; top: 0; background: #16264a; font-weight: 600; font-size: 13px; color: var(--dim); white-space: nowrap; }
+.logTable td.num { text-align: right; white-space: nowrap; }
+.logTable td.acts { white-space: nowrap; text-align: right; }
+.logTable td.acts button { margin-left: 6px; }
+.pid { font-weight: 700; overflow-wrap: anywhere; }
+.sub { display: block; font-size: 12px; color: var(--dim); }
+.empty { color: var(--dim); padding: 14px 10px; }
+
+dialog { background: var(--card); color: var(--text); border: 2px solid var(--ring); border-radius: 14px; width: min(720px, 94vw); padding: 16px; }
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+.link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 10px; margin-bottom: 8px; border: 2px solid var(--line); border-radius: 10px; background: #15244a; }
+.link .what { grid-column: 1 / 3; font-size: 13px; color: var(--dim); }
+.link code { display: block; overflow-wrap: anywhere; user-select: all; padding: 4px 8px; }
+.link button { min-width: 84px; }
+.linkBtns { display: grid; gap: 4px; }
+.idInput { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 4px; }
+.idInput input { margin: 0; }
+.idInput button { white-space: nowrap; }
+button.sm.mini { font-size: 11px; padding: 2px 8px; white-space: nowrap; }
+dialog.qr { width: min(440px, 94vw); }
+.qrBox { background: #fff; border-radius: 10px; padding: 10px; display: grid; place-items: center; margin-bottom: 10px; }
+.qrBox img { display: block; width: 360px; height: 360px; max-width: 100%; image-rendering: pixelated; }
+dialog.qr code { display: block; overflow-wrap: anywhere; padding: 6px 8px; font-size: 12px; }
+
+/* With the tab Outputs the menu needs more room: below 1180 px it gets its own line
+   (at 1024 px the status badge was squeezed to one letter per line). */
+@media (max-width: 1180px) {
+  .side { position: static; grid-template-columns: minmax(0, 1fr) auto; }
+  .side nav { grid-column: 1 / -1; flex-wrap: wrap; }
+  .side .chBadge { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .fields2 { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,7 @@
+SRT Bridge 0.6.4 · 21. Dezember 2026
+
+- Neue Matrix-Ansicht: links die Eingänge (Signale und WHIP), rechts die Forward-Ausgänge, dazwischen ein Kabel für jede Verbindung.
+- Jeder verbundene Eingang hat eine eigene Farbe (9 Farben, danach wiederholen sie sich). Seine Ausgänge und Kabel haben dieselbe Farbe. Ein gefüllter Punkt heisst verbunden, ein leerer Ring nicht. Jeder Ausgang nennt seine Quelle («← #2 Line 2»).
+- Verbinden: Eingang anklicken, dann Ausgänge anklicken. Oder von Punkt zu Punkt ziehen. Trennen: auf das Kabel klicken. «all →» gibt einen Eingang auf alle Ausgänge.
+- Fährt die Maus über eine Karte, werden ihre Kabel hervorgehoben und der Rest abgedunkelt.
+- Die Nummern 0.6.2 und 0.6.3 sind von der Mac-Version belegt.

@@ -99,17 +99,19 @@ Run these PowerShell commands from the repository root on Windows x64.
 
 | Component | Command | Requirements |
 | --- | --- | --- |
-| SRT Bridge | `.\srt_bridge\build.ps1` | Go 1.27.2 or compatible |
-| SRT Bridge Output | `.\srt_bridge_output\build.ps1` | Go, Visual Studio 18 Community with the x64 C++ tools, Blackmagic Desktop Video |
-| SRT Bridge WHIP | `.\srt_bridge_whip\build.ps1` | Go, Visual Studio 18 Community with the x64 C++ tools and CMake |
-| Combined installer | `.\srt_bridge\installer\build-setup.ps1` | Requirements for all three components, plus Inno Setup 6 or 7 |
+| SRT Bridge | `.\build.ps1` | Go 1.27.2 or compatible |
+| SRT Bridge Output | `.\output\build.ps1` | Go, Visual Studio 18 Community with the x64 C++ tools, Blackmagic Desktop Video |
+| SRT Bridge WHIP | `.\whip\build.ps1` | Go, Visual Studio 18 Community with the x64 C++ tools and CMake |
+| Combined installer | `.\installer\build-setup.ps1` | Requirements for all three components, plus Inno Setup 6 or 7 |
 
-The installer script builds all three components and writes the setup executable and its SHA-256 checksum to `srt_bridge/dist/`.
+The repository follows the Windows 0.7.02 project layout, with Bridge Output in `output/`, WHIP in `whip/` and the FFmpeg audio build, source archive and build script in `third_party/ffmpeg-audio/`.
+
+The installer script builds all three components and writes the setup executable and its SHA-256 checksum to `dist/`.
 
 ## License
 
 SRT Bridge and SRT Bridge Output are licensed under the [BSD Zero Clause License (0BSD)](LICENSE). Copyright © 2026 Peter Aellig.
 
-Bundled third-party components retain their own licenses. The current Windows installer uses FFmpeg for AAC and contains no Fraunhofer FDK AAC codec. FFmpeg license and source information are included with the installer. See also the [OMT MIT license](srt_bridge_output/engine/third_party/omt/LICENSE.txt).
+Bundled third-party components retain their own licenses. The current Windows installer uses FFmpeg for AAC and contains no Fraunhofer FDK AAC codec. FFmpeg license and source information are included with the installer. See also the [OMT MIT license](output/engine/third_party/omt/LICENSE.txt).
 
 Written by Peter Aellig and Claude Fable 5.2 (Anthropic).

@@ -1,0 +1,4 @@
+SRT Bridge 0.6.9 · 21. Dezember 2026
+
+- Matrix: Verbindungen lassen sich wieder sicher löschen. Ursache: Das Kabel war nur 3 px breit und musste genau getroffen werden. Jetzt hat jedes Kabel eine breite unsichtbare Klickfläche, und jeder verbundene Ausgang hat einen Knopf «✕».
+- Matrix: Unter jedem Ausgang steht einheitlich «key …» (Stream-ID*forward oder der eigene Empfängerschlüssel).

@@ -1,0 +1,3 @@
+SRT Bridge 0.6.6 · 21. Dezember 2026
+
+- Matrix: Ein angeklickter Eingang dunkelt den Rest nicht mehr ab. Er behält nur seinen weissen Rahmen. Hervorgehoben wird nur noch beim Darüberfahren mit der Maus.

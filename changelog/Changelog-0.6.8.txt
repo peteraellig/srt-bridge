@@ -1,0 +1,3 @@
+SRT Bridge 0.6.8 · 21. Dezember 2026
+
+- Matrix: Ausgangskarten lauten jetzt «#1 OUT  gugus», darunter nur noch der Schlüssel, mit dem man den Ausgang abholt (Stream-ID*forward oder receiver key). «out of …» ist weg.

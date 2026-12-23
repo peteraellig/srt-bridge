@@ -1,0 +1,4 @@
+SRT Bridge 0.7.02 · 23. Dezember 2026
+
+- Ton: AAC wird jetzt mit dem eigenen Codec von FFmpeg erzeugt (WHIP) und gelesen (Outputs), wie beim FastVideo SRT Sender und Receiver. Der Fraunhofer-Codec fdk-aac ist ganz entfernt.
+- Lizenz: FFmpeg liegt als kleine Version nur für Ton bei (LGPL 2.1, unverändert); Lizenztext und Herkunft liegen neben den Programmen.

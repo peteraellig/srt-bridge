@@ -1,11 +1,11 @@
+/dist/
+/installer/payload/
+/third_party/srt/
+/output/bin/
+/whip/bin/
 *.exe
 *.log
 config.json
-output-config.json
 remote-cert.pem
 remote-key.pem
-dist/
-bin/
-build/
-installer/payload/
-*.obj
+/srt.dll

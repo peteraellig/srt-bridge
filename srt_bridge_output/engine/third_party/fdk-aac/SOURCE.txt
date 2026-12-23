@@ -1,4 +1,0 @@
-fdk-aac 2.0.3, decoder parts only
-https://github.com/mstorsjo/fdk-aac/archive/refs/tags/v2.0.3.zip
-SHA256 of the zip: 8B73E924BD9F12EA0DD1D809E5ACD6805E82DC184BC55E99F7964F6850E378EF
-Downloaded 2026-11-17 on Peter's request. Licence: NOTICE (Fraunhofer FDK AAC Codec Library licence).

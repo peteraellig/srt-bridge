@@ -1,0 +1,3 @@
+SRT Bridge 0.6.5 · 21. Dezember 2026
+
+- Matrix: Man kann jetzt die ganze Kachel auf eine Kachel der anderen Seite ziehen, nicht nur den Punkt. Die Zielkachel bekommt beim Ziehen einen weissen Rahmen. Ein kurzer Klick ohne Bewegung wählt wie bisher aus.

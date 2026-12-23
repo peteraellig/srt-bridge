@@ -1,0 +1,10 @@
+SRT Bridge 0.7.01 · 22. Dezember 2026
+
+- WHIP: Nach einem Paketverlust fragt der Eingang so lange nach einem Schlüsselbild, bis es kommt (nach 0,5 s, 1 s, dann alle 2 s). Bisher fragte er nur einmal; ging die Anfrage oder das Schlüsselbild verloren, blieb das Bild stehen.
+- WHIP: Die Bildanforderung eines FastVideo Receivers wirkt jetzt auch, wenn er das WHIP-Signal direkt über dessen Stream-ID holt.
+- Einstellungen: Neben config.json liegt immer eine Sicherung (config.json.bak). Ist config.json nach einem Stromausfall beschädigt, startet die Bridge mit der Sicherung und meldet es unter «Events». Die beschädigte Datei bleibt als config.json.broken erhalten.
+- Beenden: Das WHIP-Programm wird beim Schliessen der Bridge nicht mehr kurz neu gestartet.
+- Beenden: Ein Bridge Output, das nach einem Absturz der Bridge weiterlief, wird beim Schliessen mit beendet. Ein von Hand gestartetes Bridge Output bleibt offen.
+- Fernzugang: Die Sperre nach 5 falschen Passwörtern gilt auch für gleichzeitige Versuche, und es werden höchstens 2 Passwörter gleichzeitig geprüft.
+- Sicherheit: Die lokale Oberfläche antwortet nur noch auf Anfragen an diesen PC (127.0.0.1, localhost), nicht mehr auf fremde Hostnamen.
+- Quellcode: Bridge Output und WHIP liegen jetzt als Ordner «output» und «whip» im Projekt der Bridge.
