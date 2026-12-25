@@ -8,9 +8,9 @@ Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for a closer lo
 
 **[Download Bridge 1.0.11 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.11)**  
 
-· [Bridge for macOS 0.7.01.1](https://github.com/peteraellig/srt-bridge-macos) (Apple silicon, macOS 13 or later) 
+**fastvideo SRT** · [Sender](https://github.com/peteraellig/fastvideo-srt-sender) · [Bridge](https://github.com/peteraellig/srt-bridge/releases/latest) · [Receiver](https://github.com/peteraellig/fastvideo-srt-receiver)  
 
-**fastvideo SRT** · [Sender](https://github.com/peteraellig/fastvideo-srt-sender) · [Bridge](https://github.com/peteraellig/srt-bridge/releases/latest) · [Receiver](https://github.com/peteraellig/fastvideo-srt-receiver)
+[Bridge for macOS 0.7.01.1](https://github.com/peteraellig/srt-bridge-macos) (Apple silicon, macOS 13 or later) 
 
 ## Changelog · 1.0.11 · 25 December 2026
 
