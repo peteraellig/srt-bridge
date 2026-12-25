@@ -8,17 +8,20 @@
 
 Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview of the package. Detailed manuals for Tally, Talkback, and PTZ control are available on the website.  
 
-The fastvideo SRT package includes three Windows applications. The bridge routes streams between the two endpoints. Each application has its own download.
+The fastvideo SRT package includes three Windows applications. The bridge routes streams between the two endpoints. Each application has its own download. 
 
 - [fastvideo SRT Sender](https://github.com/peteraellig/fastvideo-srt-sender) sends up to four SDI, NDI or OMT feeds from the venue and receives one return feed.
 - [fastvideo SRT bridge](https://github.com/peteraellig/srt-bridge/releases/latest) connects senders and receivers and routes video and carries tally, talkback and PTZ commands.
 - [fastvideo SRT Receiver](https://github.com/peteraellig/fastvideo-srt-receiver) decodes up to four incoming streams and can send one return feed to the venue.
+- 
 ## Changes in 1.0.11
 
 The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ-control* via VISCA over IP.  
 *I was only able to test PTZ with a Birddog X1 Ultra. Any NDI-capable camera should work, but no proprietary protocols outside of the standardized NDI PTZ protocol.
 
-- [tally manual](https://fastvideo.ch/srt-tally.html)) sends up to four SDI, NDI or OMT feeds from the venue and receives one return feed.
+LINK Tally
+LINK Talkback
+LINK PTZ
 
 ## Changes in 0.7.02
 
