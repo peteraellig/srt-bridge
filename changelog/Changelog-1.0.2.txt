@@ -1,0 +1,4 @@
+SRT Bridge 1.0.2 · 24. Dezember 2026
+
+- Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
+- Neu im Receiver 1.0.2: Mikrofon und Abhören lassen sich mit Stream Deck oder Companion steuern.

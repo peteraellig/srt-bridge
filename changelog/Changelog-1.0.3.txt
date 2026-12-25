@@ -1,0 +1,4 @@
+SRT Bridge 1.0.3 · 24. Dezember 2026
+
+- Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
+- Neu in Receiver und Sender 1.0.3: Im Gegensprechen steht bei stumm oder ausgeschaltet gross «MUTED» oder «OFF» statt der Pegel.

@@ -1,0 +1,4 @@
+SRT Bridge 1.0.9 · 25. Dezember 2026
+
+- Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
+- Receiver und Sender 1.0.9: Das Häkchen «active» bei Camera control lässt sich jetzt einschalten.

@@ -1,0 +1,5 @@
+SRT Bridge 1.0.4 · 25. Dezember 2026
+
+- Kommt keine Verbindung zustande, steht der Grund nur noch einmal und kurz da, zum Beispiel «no answer from Adresse:Port».
+- Gleiche Nummer wie Receiver und Sender.
+- Neu im Sender 1.0.4: Tally-Lampen für die Kameras, ohne Netzwerk. Transmitter und Lampen werden per USB angesteckt und im Sender mit einem Klick eingerichtet. Dazu Tally in den Sendekacheln und ein neu geordnetes General setup.

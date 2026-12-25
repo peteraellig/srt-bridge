@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.7.02"
+const version = "1.0.11"
 
 func main() {
 	headless := flag.Bool("headless", false, "run without the window (the interface stays reachable in a browser)")

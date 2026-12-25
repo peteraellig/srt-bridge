@@ -284,6 +284,20 @@
       </div>
 
       <div class="card">
+        <div class="cardHead"><h2>Data channel <small class="dim">· tally, talkback and PTZ between control room and studio</small><span id="dcNote" class="titleNote"></span><span id="dcErr" class="titleNote err"></span></h2></div>
+        <div class="stepRow">
+          <span class="lamp" id="dcLamp"><i></i><span id="dcText">–</span></span>
+          <button type="button" id="dcToggle">Switch on</button>
+        </div>
+        <p class="dim small" id="dcHelp"></p>
+        <h3>Link for both sides</h3>
+        <div class="genKey"><code id="dcLink">–</code><button type="button" id="dcNew">New key</button><button type="button" id="dcCopy">Copy</button></div>
+        <p class="dim small">Paste it in FastVideo Receiver (Control room) and in the studio. It holds the key: whoever has it can send tally and control cameras.</p>
+        <h3>Connected</h3>
+        <p class="small" id="dcPeers">nobody</p>
+      </div>
+
+      <div class="card">
         <div class="cardHead"><h2>Remote access <small class="dim">· this interface over HTTPS, from anywhere</small><span id="rmNote" class="titleNote"></span><span id="rmErr" class="titleNote err"></span></h2></div>
         <p class="small certNote certFirst">On the first visit the browser warns that the connection is not secure: confirm it once to go on (see the orange text below).</p>
         <div class="stepRow">

@@ -1,4 +1,18 @@
-# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT bridge 0.7.02 (up to 4K)
+# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT Bridge 1.0.11 — Data channel for tally, talkback and PTZ control via VISCA over IP
+
+Windows SRT matrix router with OMT, NDI and SDI output. The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ control via VISCA over IP.
+
+[Download version 1.0.11 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.11)
+
+## Data channel setup
+
+Enable **Data channel** in Bridge and use the same data channel link in Sender and Receiver. On the Bridge router, forward TCP for the data channel on the same port number as UDP for SRT. Update the Bridge firewall rule. Sender and Receiver need no inbound port forwarding.
+
+- Bridge relays tally, two-way talkback and camera control between Sender and Receiver. Both applications connect out to Bridge.
+- Camera control uses a separate connection on the same TCP port. All three applications need version 1.0.8 or later for PTZ.
+- Version 1.0.11 keeps Bridge in sync with Sender and Receiver. The Bridge application is unchanged since 1.0.10.
+
+## The fastvideo SRT package
 
 **[Download fastvideo SRT Bridge for macOS 0.7.01.1](https://github.com/peteraellig/srt-bridge-macos)** (Apple silicon only, macOS 13 or later).
 
@@ -6,8 +20,8 @@ Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview
 
 The fastvideo SRT package includes three Windows applications. The bridge routes streams between the two endpoints. Each application has its own download.
 
-- [fastvideo SRT Sender](https://github.com/peteraellig/fastvideo-srt-sender) sends up to four SDI feeds from the venue and receives one return feed.
-- [fastvideo SRT bridge](https://github.com/peteraellig/srt-bridge/releases/latest) connects senders and receivers and lets you route inputs to outputs in the matrix.
+- [fastvideo SRT Sender](https://github.com/peteraellig/fastvideo-srt-sender) sends up to four SDI, NDI or OMT feeds from the venue and receives one return feed.
+- [fastvideo SRT bridge](https://github.com/peteraellig/srt-bridge/releases/latest) connects senders and receivers and routes video and carries tally, talkback and PTZ commands.
 - [fastvideo SRT Receiver](https://github.com/peteraellig/fastvideo-srt-receiver) decodes up to four incoming streams and can send one return feed to the venue.
 
 ## Changes in 0.7.02
@@ -95,6 +109,8 @@ Remote-access settings, the SRT port and Windows firewall rules are managed on t
 
 ## Building from source
 
+Before building or running the Bridge tests, follow the source and toolchain instructions in [build-srt.cmd](third_party/build-srt.cmd) and run it to create third_party/srt/bin/srt.dll.
+
 Run these PowerShell commands from the repository root on Windows x64.
 
 | Component | Command | Requirements |
@@ -104,7 +120,7 @@ Run these PowerShell commands from the repository root on Windows x64.
 | SRT Bridge WHIP | `.\whip\build.ps1` | Go, Visual Studio 18 Community with the x64 C++ tools and CMake |
 | Combined installer | `.\installer\build-setup.ps1` | Requirements for all three components, plus Inno Setup 6 or 7 |
 
-The repository follows the Windows 0.7.02 project layout, with Bridge Output in `output/`, WHIP in `whip/` and the FFmpeg audio build, source archive and build script in `third_party/ffmpeg-audio/`.
+The repository follows the Windows 1.0.11 project layout, with Bridge Output in `output/`, WHIP in `whip/` and the FFmpeg audio build, source archive and build script in `third_party/ffmpeg-audio/`.
 
 The installer script builds all three components and writes the setup executable and its SHA-256 checksum to `dist/`.
 

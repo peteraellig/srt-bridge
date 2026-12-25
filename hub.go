@@ -950,6 +950,7 @@ type State struct {
 	Rejected   []*Rejected     `json:"rejected"`
 	Events     []Event         `json:"events"`
 	Remote     *RemoteStatus   `json:"remote"` // filled in by the web server
+	Data       *DataStatus     `json:"data"`   // likewise
 	Output     *OutputStatus   `json:"output"` // Bridge Output; filled in by the web server
 	Autostart  *AutostartState `json:"autostart"`
 	Whip       *WhipState      `json:"whip"` // the WHIP signal; the program part is filled in by the web server

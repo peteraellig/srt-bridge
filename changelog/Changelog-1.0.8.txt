@@ -1,0 +1,5 @@
+SRT Bridge 1.0.8 · 25. Dezember 2026
+
+- Neu: Der Datenkanal reicht auch die Kamerasteuerung (PTZ) durch, auf einer eigenen Verbindung neben Tally und Gegensprechen. Es braucht keinen zusätzlichen Port. Für die Kamerasteuerung müssen Bridge, Receiver und Sender mindestens 1.0.8 sein.
+- Receiver 1.0.8: «Camera control» im Fenster Control room. Bis zu vier Kameras im Studio bekommen in der Regie eine eigene Adresse, für vMix auf demselben PC oder für Geräte im Netz (VISCA over IP und Webseite der Kamera).
+- Sender 1.0.8: «Camera control» im General setup mit den Adressen der Kameras. Hört das Studio eine Sekunde nichts von der Regie, stoppt es fahrende VISCA-Kameras selbst.

@@ -114,6 +114,8 @@ type Config struct {
 	OutputAddr string `json:"outputAddr"`
 	// WHIP input (whip.go): one more signal after the last one, fed by srt-bridge-whip.
 	Whip WhipConfig `json:"whip"`
+	// Data channel for tally, talkback and PTZ, on the TCP port of remote access (datahub.go).
+	Data DataConfig `json:"data"`
 
 	restored string // loadConfig took the backup: what to tell the user
 }

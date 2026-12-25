@@ -214,6 +214,7 @@ type failCount struct {
 
 type Remote struct {
 	hub   *Hub
+	data  *dataHub     // the data channel shares the port (datahub.go)
 	dir   string       // where the certificate is kept: next to config.json
 	inner http.Handler // the interface
 
@@ -235,18 +236,20 @@ type Remote struct {
 
 func newRemote(h *Hub, dir string) *Remote {
 	h.ensureAPIToken()
-	return &Remote{hub: h, dir: dir, sessions: map[string]time.Time{}, fails: map[string]*failCount{}, hashing: make(chan struct{}, 2)}
+	return &Remote{hub: h, data: newDataHub(h), dir: dir, sessions: map[string]time.Time{}, fails: map[string]*failCount{}, hashing: make(chan struct{}, 2)}
 }
 
-// sync opens, moves or closes the HTTPS port so it matches the settings.
+// sync opens, moves or closes the HTTPS port so it matches the settings. The
+// data channel needs it too; without remote access only /data answers (wrap).
 func (rm *Remote) sync() {
 	rc, port := rm.hub.remoteConf()
-	want := rc.Enabled && rc.PassHash != ""
+	want := (rc.Enabled && rc.PassHash != "") || rm.hub.dataConf().Enabled
 	rm.mu.Lock()
 	defer rm.mu.Unlock()
 	if rm.srv != nil && (!want || port != rm.port) {
 		rm.srv.Close()
 		rm.srv = nil
+		rm.data.closeAll() // taken over from the web server, it does not close them
 		log.Printf("remote access: TCP %d closed", rm.port)
 	}
 	if !want {
@@ -315,12 +318,13 @@ func (rm *Remote) stop() {
 		rm.srv.Close()
 		rm.srv = nil
 	}
+	rm.data.closeAll()
 }
 
 func (rm *Remote) status(r *http.Request) *RemoteStatus {
 	rc, port := rm.hub.remoteConf()
 	rm.mu.Lock()
-	st := &RemoteStatus{Enabled: rc.Enabled, HasPassword: rc.PassHash != "", Port: port, Listening: rm.srv != nil, Error: rm.err, Fingerprint: rm.fp, Viewer: "local"}
+	st := &RemoteStatus{Enabled: rc.Enabled, HasPassword: rc.PassHash != "", Port: port, Listening: rm.srv != nil && rc.Enabled, Error: rm.err, Fingerprint: rm.fp, Viewer: "local"}
 	if st.Fingerprint == "" {
 		// Read the certificate before remote access is on, so the
 		// fingerprint can be noted down at the bridge PC beforehand.
@@ -340,10 +344,31 @@ func (rm *Remote) status(r *http.Request) *RemoteStatus {
 // firewallPort is the TCP port the firewall rule must open; 0 = none.
 func (rm *Remote) firewallPort() int {
 	rc, port := rm.hub.remoteConf()
-	if rc.Enabled {
+	if rc.Enabled || rm.hub.dataConf().Enabled {
 		return port
 	}
 	return 0
+}
+
+// dataStatus is the data channel for the interface. The link holds the key, so only the bridge PC gets it.
+func (rm *Remote) dataStatus(r *http.Request) *DataStatus {
+	st := rm.data.status()
+	key := rm.hub.dataConf().Key
+	if isRemote(r) || key == "" {
+		return st
+	}
+	_, port := rm.hub.remoteConf()
+	fp := rm.status(r).Fingerprint
+	rm.hub.mu.Lock()
+	host := rm.hub.cfg.PublicIP
+	rm.hub.mu.Unlock()
+	if host == "" {
+		if a := localAddresses(); len(a) > 0 {
+			host = a[0]
+		}
+	}
+	st.Link = fmt.Sprintf("srtdata://%s/?key=%s&fp=%s", net.JoinHostPort(host, strconv.Itoa(port)), key, strings.ReplaceAll(fp, ":", ""))
+	return st
 }
 
 // ---- the certificate ----
@@ -438,7 +463,7 @@ func isRemote(r *http.Request) bool { return r.Context().Value(remoteKey) != nil
 // taps go to programs on that PC, and the remote settings guard this port.
 func localOnlyAPI(r *http.Request) bool {
 	p := r.URL.Path
-	return (r.Method == http.MethodPost && (p == "/api/firewall" || p == "/api/taps")) || p == "/api/remote"
+	return (r.Method == http.MethodPost && (p == "/api/firewall" || p == "/api/taps")) || p == "/api/remote" || p == "/api/data"
 }
 
 func jsonError(w http.ResponseWriter, code int, msg string) {
@@ -455,6 +480,14 @@ func (rm *Remote) wrap(next http.Handler) http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		r = r.WithContext(context.WithValue(r.Context(), remoteKey, true))
+		if r.URL.Path == "/data" {
+			rm.data.serve(w, r) // has its own key
+			return
+		}
+		if rc, _ := rm.hub.remoteConf(); !rc.Enabled || rc.PassHash == "" {
+			http.NotFound(w, r) // the port is only open for the data channel
+			return
+		}
 		// The page itself holds nothing secret; it asks for the login.
 		if !strings.HasPrefix(r.URL.Path, "/api/") {
 			next.ServeHTTP(w, r)

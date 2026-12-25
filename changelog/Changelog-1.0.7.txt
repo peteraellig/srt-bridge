@@ -1,0 +1,5 @@
+SRT Bridge 1.0.7 · 25. Dezember 2026
+
+- Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
+- Receiver 1.0.7: General setup aufgeräumt wie im Sender (Productions mit New, Import und Save as, SRT, Control room, Encoder check, Preview frames). Control room und Encoder check öffnen sich als schwebende Fenster, die Reiter oben fallen weg.
+- Sender 1.0.7: Das Tally-Fenster heisst «Device flasher: transmitter and tally displays». Dreh-Taste der Matrix in der Hilfe berichtigt: neben dem schwarzen Chip.

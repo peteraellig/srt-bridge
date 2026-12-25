@@ -82,6 +82,7 @@ func newWebServer(h *Hub, rm *Remote, out *Output, wp *Whip) http.Handler {
 		st := h.state()
 		if rm != nil {
 			st.Remote = rm.status(r)
+			st.Data = rm.dataStatus(r)
 		}
 		if out != nil {
 			st.Output = out.status()
@@ -210,6 +211,23 @@ func newWebServer(h *Hub, rm *Remote, out *Output, wp *Whip) http.Handler {
 		}
 		if in.Password != nil {
 			rm.endSessions()
+		}
+		rm.sync()
+		writeJSON(w, full(r))
+	}))
+	// Data channel for tally, talkback and PTZ: on/off, new key. Only on the bridge PC.
+	mux.HandleFunc("PUT /api/data", sameOrigin(func(w http.ResponseWriter, r *http.Request) {
+		var in DataUpdate
+		if !readBody(w, r, &in) {
+			return
+		}
+		if rm == nil || isRemote(r) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
+		if err := rm.data.update(in); err != nil {
+			answer(w, r, err)
+			return
 		}
 		rm.sync()
 		writeJSON(w, full(r))

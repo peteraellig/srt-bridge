@@ -1,0 +1,4 @@
+SRT Bridge 1.0.6 · 25. Dezember 2026
+
+- Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
+- Sender 1.0.6: Das Bild der grossen Tally-Lampe lässt sich mit der Taste mit dem Zahnrad-Symbol um 180 Grad drehen. Die Dreh-Tasten beider Lampen stehen in der Hilfe.

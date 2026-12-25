@@ -1,0 +1,4 @@
+SRT Bridge 1.0.5 · 25. Dezember 2026
+
+- Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
+- Sender 1.0.5: Neue Tally-Lampen, deren Werksprogramm keine Daten annimmt, werden beim Einrichten nicht mehr fälschlich als «von einem anderen Programm benutzt» gemeldet.

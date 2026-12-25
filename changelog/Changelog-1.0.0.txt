@@ -1,0 +1,6 @@
+SRT Bridge 1.0.0 · 23. Dezember 2026
+
+- Neu im Setup: «Data channel». Über TCP mit derselben Portnummer wie SRT laufen Steuerdaten zwischen Regie (fastvideo SRT receiver) und Studio (fastvideo SRT sender), zuerst das Tally. Beide Seiten rufen die Bridge an und brauchen keinen offenen Port.
+- Ein Link mit eigenem Schlüssel gilt für beide Seiten. «New key» sperrt alte Links.
+- Router der Bridge: neben UDP auch TCP mit dieser Portnummer weiterleiten. Die Firewall-Regel im Setup neu setzen.
+- Bridge, Receiver und Sender tragen ab jetzt dieselbe Versionsnummer.

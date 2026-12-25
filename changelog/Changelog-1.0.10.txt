@@ -1,0 +1,5 @@
+SRT Bridge 1.0.10 · 25. Dezember 2026
+
+- Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
+- Sender 1.0.10: Eine Kachel mit einer NDI-Kamera als Eingang gibt das Tally an die Kamera weiter, ihr eigenes Licht zeigt PROGRAM und PREVIEW. Das Licht muss in der Kamera eingeschaltet sein (BirdDog: Onboard Tally ON).
+- Receiver 1.0.10: nur die neue Nummer.

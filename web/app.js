@@ -149,6 +149,7 @@ function render(st) {
   renderEvents();
   renderNet();
   renderRemote();
+  renderData();
   renderAutostart();
   renderShutdown();
   renderOutputs();
@@ -788,10 +789,10 @@ setInterval(checkFirewall, 3000);
 
 function renderNet() {
   const ps = perSignal(), ports = "UDP " + range(state.portRange);
-  const web = state.remote && state.remote.enabled;
+  const web = (state.remote && state.remote.enabled) || (state.data && state.data.enabled);
   const wp = whipOn() ? state.whip.port : 0;
   put($("fwdPort"), ports + (web ? " and TCP " + state.srtPort : "") + (wp ? ", TCP and UDP " + wp : ""));
-  put($("fwdOnly"), [web ? "TCP " + state.srtPort + " is for remote access." : "", wp ? "TCP and UDP " + wp + " are for the WHIP input." : "", !web && !wp ? "Only UDP is needed." : ""].filter(Boolean).join(" "));
+  put($("fwdOnly"), [web ? "TCP " + state.srtPort + " is for remote access and the data channel." : "", wp ? "TCP and UDP " + wp + " are for the WHIP input." : "", !web && !wp ? "Only UDP is needed." : ""].filter(Boolean).join(" "));
   put($("fwdHost"), (state.addresses.length ? state.addresses.join(" or ") : "its local address") + (ps ? ", same ports " : ", port ") + range(state.portRange));
   put($("fwHelp"), ps
     ? "Opens " + ports + " for incoming connections, one port per signal. Windows asks for confirmation as administrator. After a new first port or number of signals, add the rule again."
@@ -957,6 +958,38 @@ $("rmTokenNew").addEventListener("click", () => remoteChange({ newToken: true },
 $("rmTokenCopy").addEventListener("click", () => copy(state.remote.apiToken, $("rmTokenCopy")));
 $("rmUrlCopy").addEventListener("click", () => copy(remoteUrl(), $("rmUrlCopy")));
 $("rmUrlQr").addEventListener("click", () => openQr("Remote access", remoteUrl()));
+
+// ---- data channel: tally, talkback and PTZ on the TCP port of remote access ----
+function renderData() {
+  const d = state.data, r = state.remote;
+  if (!d || !r) return;
+  const remote = viewerRemote();
+  const lamp = $("dcLamp");
+  if (d.enabled && r.error) { lamp.className = "lamp bad"; put($("dcText"), "ERROR: " + r.error); }
+  else if (d.enabled) { lamp.className = "lamp live"; put($("dcText"), "ON: TCP " + r.port); }
+  else { lamp.className = "lamp"; put($("dcText"), "OFF"); }
+  put($("dcToggle"), d.enabled ? "Switch off" : "Switch on");
+  $("dcToggle").disabled = $("dcNew").disabled = remote;
+  $("dcCopy").disabled = !d.link;
+  put($("dcHelp"), d.enabled
+    ? "Also needed: the firewall rule for TCP " + r.port + " (Internet access, set the rule again) and, in the router, TCP " + r.port + " forwarded to this PC next to UDP."
+    : "Control room and studio both call the bridge on TCP " + r.port + ", encrypted. They have nothing to open.");
+  put($("dcLink"), remote ? "only shown on the bridge PC" : d.link || "–");
+  const seen = new Map();
+  for (const p of d.peers) {
+    const who = (p.role === "control" ? "control room" : "studio") + " " + (p.name || p.addr);
+    seen.set(who, [...(seen.get(who) || []), ({ audio: "sound", lan: "cameras" })[p.channel] || "tally"]);
+  }
+  put($("dcPeers"), [...seen].map(([who, ch]) => who + " (" + ch.join(" + ") + ")").join(" · ") || "nobody");
+}
+async function dataChange(body, okText) {
+  try { render(await api("PUT", "/api/data", body)); note("dcNote", okText); checkFirewall(); }
+  catch (e) { note("dcErr", e.message); }
+}
+$("dcToggle").addEventListener("click", () => dataChange({ enabled: !state.data.enabled },
+  state.data.enabled ? "switched off" : "switched on · now set the firewall rule again"));
+$("dcNew").addEventListener("click", () => dataChange({ newKey: true }, "new key, paste the new link on both sides"));
+$("dcCopy").addEventListener("click", () => copy(state.data.link, $("dcCopy")));
 
 // ---- start with Windows ----
 function renderAutostart() {
