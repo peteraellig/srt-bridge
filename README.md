@@ -1,17 +1,6 @@
 # <img src="docs/logo.png" width="96" alt=""> fastvideo SRT Bridge 1.0.11 — new with tally, talkback and PTZ control via VISCA over IP*
 
-Windows SRT matrix router with OMT, NDI and SDI output. The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ control* via VISCA over IP.  
-*I was only able to test PTZ with a Birddog X1 Ultra. Any NDI-capable camera should work, but no proprietary protocols outside of the standardized NDI PTZ protocol.  
-
 [Download version 1.0.11 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.11)
-
-## Data channel setup
-
-Enable **Data channel** in Bridge and use the same data channel link in Sender and Receiver. On the Bridge router, forward TCP for the data channel on the same port number as UDP for SRT. Update the Bridge firewall rule. Sender and Receiver need no inbound port forwarding.
-
-- Bridge relays tally, two-way talkback and camera control between Sender and Receiver. Both applications connect out to Bridge.
-- Camera control uses a separate connection on the same TCP port. All three applications need version 1.0.8 or later for PTZ.
-- Version 1.0.11 keeps Bridge in sync with Sender and Receiver. The Bridge application is unchanged since 1.0.10.
 
 ## The fastvideo SRT package
 
@@ -24,6 +13,10 @@ The fastvideo SRT package includes three Windows applications. The bridge routes
 - [fastvideo SRT Sender](https://github.com/peteraellig/fastvideo-srt-sender) sends up to four SDI, NDI or OMT feeds from the venue and receives one return feed.
 - [fastvideo SRT bridge](https://github.com/peteraellig/srt-bridge/releases/latest) connects senders and receivers and routes video and carries tally, talkback and PTZ commands.
 - [fastvideo SRT Receiver](https://github.com/peteraellig/fastvideo-srt-receiver) decodes up to four incoming streams and can send one return feed to the venue.
+## Changes in 1.0.11
+
+The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ-control* via VISCA over IP.  
+*I was only able to test PTZ with a Birddog X1 Ultra. Any NDI-capable camera should work, but no proprietary protocols outside of the standardized NDI PTZ protocol.
 
 ## Changes in 0.7.02
 
@@ -58,6 +51,14 @@ During installation, 8 channels are configured; you can adjust this number as de
 For internet ingest behind a router, forward both TCP and UDP on the configured WHIP port to the bridge PC. SRT receivers still call the usual SRT address. They can receive the WHIP input by its stream ID or use an existing forward output assigned to **WHIP** in **Matrix**.
 
 The channel tiles now group the controls for each signal. Choose **Off** to disconnect the channel and block reconnections. Choose **Switch on** to accept connections again.
+
+## Data channel setup
+
+Enable **Data channel** in Bridge and use the same data channel link in Sender and Receiver. On the Bridge router, forward TCP for the data channel on the same port number as UDP for SRT. Update the Bridge firewall rule. Sender and Receiver need no inbound port forwarding.
+
+- Bridge relays tally, two-way talkback and camera control between Sender and Receiver. Both applications connect out to Bridge.
+- Camera control uses a separate connection on the same TCP port. All three applications need version 1.0.8 or later for PTZ.
+- Version 1.0.11 keeps Bridge in sync with Sender and Receiver. The Bridge application is unchanged since 1.0.10.
 
 ## WHIP input and channel controls in 0.5.2
 
