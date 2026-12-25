@@ -3,3 +3,9 @@ SRT Bridge 1.0.11 · 25. Dezember 2026
 - Keine Änderung am Programm. Neue Nummer, weil Bridge, Receiver und Sender dieselbe Versionsnummer tragen.
 - Sender 1.0.11: Ein NDI- oder OMT-Eingang verbindet sich von selbst neu, wenn die Quelle ohne Abmeldung verschwindet (Strom weg, Kabel gezogen, WLAN-Aussetzer). Bisher musste die Kachel von Hand gestoppt und gestartet werden.
 - Receiver 1.0.11: dasselbe für den Rückkanal (Return).
+
+Seit dem letzten GitHub-Release 0.7.02 überträgt der Datenkanal Tally, Gegensprechen und PTZ-Steuerbefehle per VISCA over IP. Für PTZ benötigen alle drei Programme mindestens Version 1.0.8.
+
+Tally https://fastvideo.ch/srt-tally.html
+Talkback https://fastvideo.ch/srt-talkback.html
+PTZ https://fastvideo.ch/srt-ptz.html
