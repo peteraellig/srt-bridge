@@ -1,6 +1,6 @@
 # <img src="docs/logo.png" width="96" alt=""> fastvideo SRT Bridge 1.0.11 — new with tally, talkback and PTZ control via VISCA over IP*
 
-Windows SRT matrix router with OMT, NDI and SDI output. The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ control* via VISCA over IP.
+Windows SRT matrix router with OMT, NDI and SDI output. The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ control* via VISCA over IP.  
 *I was only able to test PTZ with a Birddog X1 Ultra. Any NDI-capable camera should work, but no proprietary protocols outside of the standardized NDI PTZ protocol.  
 
 [Download version 1.0.11 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.11)
