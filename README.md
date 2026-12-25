@@ -1,4 +1,4 @@
-# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT Bridge 1.0.11 — Data channel for tally, talkback and PTZ control via VISCA over IP
+# <img src="docs/logo.png" width="96" alt=""> fastvideo SRT Bridge 1.0.11 — new with tally, talkback and PTZ control via VISCA over IP*
 
 Windows SRT matrix router with OMT, NDI and SDI output. The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ control via VISCA over IP.
 
@@ -16,7 +16,7 @@ Enable **Data channel** in Bridge and use the same data channel link in Sender a
 
 **[Download fastvideo SRT Bridge for macOS 0.7.01.1](https://github.com/peteraellig/srt-bridge-macos)** (Apple silicon only, macOS 13 or later).
 
-Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview of the package.
+Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for an overview of the package. Detailed manuals for Tally, Talkback, and PTZ control are available on the website.  
 
 The fastvideo SRT package includes three Windows applications. The bridge routes streams between the two endpoints. Each application has its own download.
 
