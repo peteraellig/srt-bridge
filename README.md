@@ -1,4 +1,5 @@
-# <img src="docs/logo.png" width="48" alt=""> fastvideo SRT Bridge
+# <img src="docs/logo.png" width="48" alt=""> fastvideo SRT Bridge - new with tally, talkback and PTZ ViscaIP over NDI
+
 
 Bridge relays SRT feeds between Sender and Receiver, so only the Bridge site needs port forwarding.
 
