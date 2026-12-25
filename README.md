@@ -6,7 +6,9 @@ Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for a closer lo
 
 **Manuals** · [Tally](https://fastvideo.ch/srt-tally.html) · [Talkback](https://fastvideo.ch/srt-talkback.html) · [PTZ](https://fastvideo.ch/srt-ptz.html)
 
-**[Download Bridge 1.0.11 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.11)** · [Bridge for macOS 0.7.01.1](https://github.com/peteraellig/srt-bridge-macos) (Apple silicon, macOS 13 or later) · [Data channel setup](#data-channel-setup) · [Build from source](#building-from-source)
+**[Download Bridge 1.0.11 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.11)**  
+
+· [Bridge for macOS 0.7.01.1](https://github.com/peteraellig/srt-bridge-macos) (Apple silicon, macOS 13 or later) 
 
 **fastvideo SRT** · [Sender](https://github.com/peteraellig/fastvideo-srt-sender) · [Bridge](https://github.com/peteraellig/srt-bridge/releases/latest) · [Receiver](https://github.com/peteraellig/fastvideo-srt-receiver)
 
