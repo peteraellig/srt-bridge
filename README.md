@@ -18,6 +18,8 @@ The fastvideo SRT package includes three Windows applications. The bridge routes
 The new data channel connects fastvideo Sender and Receiver for tally, two-way talkback and PTZ-control* via VISCA over IP.  
 *I was only able to test PTZ with a Birddog X1 Ultra. Any NDI-capable camera should work, but no proprietary protocols outside of the standardized NDI PTZ protocol.
 
+- [tally manual](https://fastvideo.ch/srt-tally.html)) sends up to four SDI, NDI or OMT feeds from the venue and receives one return feed.
+
 ## Changes in 0.7.02
 
 WHIP AAC encoding and Bridge Output AAC decoding now use FFmpeg's native AAC codec. Fraunhofer FDK AAC has been removed. The installer includes a small, unmodified FFmpeg audio build under LGPL 2.1, with its license text and source information alongside the programs.
