@@ -145,6 +145,7 @@ h3 { margin: 18px 0 8px; font-size: 14px; color: var(--accent2); }
 .fwInline .lamp.bad { color: var(--bad-text); } .fwInline .lamp.bad i { border: 3px solid var(--bad); border-radius: 50%; }
 #ipHint { min-height: 2.9em; }
 .sdRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 40px; }
+.winRow { grid-template-columns: auto auto minmax(0, 1fr); } .winRow .check, .winRow input { margin: 0; } .winRow button { justify-self: end; }
 .sdRow .lamp { font-size: 13px; letter-spacing: 0; white-space: normal; }
 #sdBtn.armed { border-color: var(--amber); color: #ffd27a; font-weight: 700; }
 #sdBtn.pending { background: #8a2633; border-color: var(--bad); color: #fff; font-weight: 700; }
@@ -267,6 +268,23 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
 .idInput input { margin: 0; }
 .idInput button { white-space: nowrap; }
 button.sm.mini { font-size: 11px; padding: 2px 8px; white-space: nowrap; }
+/* floating windows, moved by their title; the page can be used while they are open */
+dialog.float { position: fixed; z-index: 20; inset: 0 auto auto 0; width: min(520px, 96vw); max-height: 96vh; overflow-y: auto; margin: 0; padding: 12px 14px; border-color: var(--edge); box-shadow: 0 12px 40px rgba(0, 0, 0, .6); }
+#newDlg { width: min(380px, 96vw); }
+.floatHead { display: flex; align-items: center; gap: 14px; min-height: 30px; margin-bottom: 8px; cursor: move; touch-action: none; user-select: none; }
+.floatHead h2 { white-space: nowrap; }
+.gNote { flex: 1; min-width: 0; text-align: right; font-size: 13px; color: var(--ok-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gNote.calm { color: var(--dim); } .gNote.wait { color: #ffd27a; } .gNote.err { color: var(--bad); }
+button.icon { padding: 2px 9px; border-width: 1px; }
+.prodRow { display: flex; gap: 10px; }
+.prodRow select { flex: 1; min-width: 0; margin: 0; }
+.prodButtons { display: flex; flex-direction: column; gap: 6px; width: 96px; flex: none; }
+.prodButtons button { padding: 6px; }
+.prodButtons button.armed { border-color: var(--amber); color: #ffd27a; font-weight: 700; }
+.prodFiles { display: flex; gap: 8px; margin-top: 10px; }
+.topRight { display: flex; align-items: center; gap: 14px; }
+#prodOpen { position: relative; display: grid; place-items: center; padding: 6px; border-width: 1px; }
+#prodDot { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--amber); border: 2px solid var(--side); }
 dialog.qr { width: min(440px, 94vw); }
 .qrBox { background: #fff; border-radius: 10px; padding: 10px; display: grid; place-items: center; margin-bottom: 10px; }
 .qrBox img { display: block; width: 360px; height: 360px; max-width: 100%; image-rendering: pixelated; }

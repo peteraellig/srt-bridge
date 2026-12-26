@@ -116,6 +116,8 @@ type Config struct {
 	Whip WhipConfig `json:"whip"`
 	// Data channel for tally, talkback and PTZ, on the TCP port of remote access (datahub.go).
 	Data DataConfig `json:"data"`
+	// Production last saved or loaded (productions.go); "" = none.
+	Production string `json:"production"`
 
 	restored string // loadConfig took the backup: what to tell the user
 }
@@ -454,7 +456,7 @@ func cleanPublicIPv4(v string) (string, error) {
 	}
 	ip := net.ParseIP(v).To4()
 	if ip == nil {
-		return "", errors.New("public IP: an IPv4 address like 85.1.2.3, or empty")
+		return "", errors.New("public IP: an IPv4 address like 203.0.113.10, or empty")
 	}
 	if ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified() || ip.IsMulticast() {
 		return "", errors.New("public IP: this is not a public address (the router's address on the internet is needed)")

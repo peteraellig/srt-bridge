@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.0.11"
+const version = "1.0.14"
 
 func main() {
 	headless := flag.Bool("headless", false, "run without the window (the interface stays reachable in a browser)")
@@ -21,27 +21,23 @@ func main() {
 	cfgPath := flag.String("config", defCfg, "configuration file")
 	logPath := flag.String("log", defLog, "log file; \"-\" writes to the console")
 	flag.Parse()
-	configFile, logFile = *cfgPath, *logPath
+	configFile, logName = *cfgPath, *logPath
 	if abs, err := filepath.Abs(configFile); err == nil {
 		configFile = abs
 	}
-	if abs, err := filepath.Abs(logFile); err == nil && logFile != "-" {
-		logFile = abs
+	if abs, err := filepath.Abs(logName); err == nil && logName != "-" {
+		logName = abs
 	}
 
 	if *logPath != "-" {
-		// One file is enough: start over when it has grown past 5 MB.
-		if st, err := os.Stat(*logPath); err == nil && st.Size() > 5<<20 {
-			os.Remove(*logPath + ".old")
-			os.Rename(*logPath, *logPath+".old")
-		}
-		if f, err := os.OpenFile(*logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
-			log.SetOutput(f)
+		// size, repeats and age of the log stay within limits, also over weeks (logfile.go)
+		if lf, err := openLogFile(*logPath); err == nil {
+			log.SetOutput(lf)
 		}
 	}
 	log.Printf("SRT Bridge %s starting", version)
 
-	cfg, err := loadConfig(*cfgPath)
+	cfg, err := loadConfig(configFile)
 	if err != nil {
 		fatal("The configuration could not be read:\n" + err.Error())
 	}
@@ -51,7 +47,7 @@ func main() {
 		fatal(fmt.Sprintf("The interface could not be opened on %s.\nIs SRT Bridge running already?\n\n%v", cfg.WebAddr, err))
 	}
 
-	hub := newHub(cfg, *cfgPath)
+	hub := newHub(cfg, configFile) // the whole path: a file window of Windows changes the working folder
 	if cfg.restored != "" {
 		hub.note("%s", cfg.restored)
 	}
@@ -77,6 +73,7 @@ func main() {
 
 	url := "http://" + webLn.Addr().String() + "/"
 	log.Printf("interface on %s", url)
+	reopen.start(filepath.Dir(configFile))
 	if *headless {
 		select {}
 	}

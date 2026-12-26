@@ -476,12 +476,9 @@ func main() {
 	cfgPath := flag.String("config", defCfg, "configuration file")
 	logPath := flag.String("log", defLog, "log file")
 	flag.Parse()
-	if st, err := os.Stat(*logPath); err == nil && st.Size() > 5<<20 {
-		os.Remove(*logPath + ".old")
-		os.Rename(*logPath, *logPath+".old")
-	}
-	if f, err := os.OpenFile(*logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
-		log.SetOutput(f)
+	// size, repeats and age of the log stay within limits (logfile.go)
+	if lf, err := openLogFile(*logPath); err == nil {
+		log.SetOutput(lf)
 	}
 	app := &App{headless: *headless, cfg: loadConfig(*cfgPath), cfgPath: *cfgPath, client: &http.Client{Timeout: 800 * time.Millisecond}}
 	log.Printf("SRT Bridge Output %s starting, bridge at %s", version, app.cfg.BridgeURL)

@@ -214,6 +214,7 @@ type Hub struct {
 	nextID      uint64
 	tapConn     *net.UDPConn // sends the taps; nil if it could not be opened
 	whip        whipInput    // the WHIP signal (whip.go)
+	prodStored  []byte       // what the file of the current production holds (productions.go)
 }
 
 func newHub(cfg *Config, cfgPath string) *Hub {
@@ -224,6 +225,7 @@ func newHub(cfg *Config, cfgPath string) *Hub {
 		h.rt = append(h.rt, newPlaceRT())
 	}
 	h.openWhipInput()
+	h.rememberProductionLocked() // nobody else has h yet
 	return h
 }
 
@@ -954,6 +956,7 @@ type State struct {
 	Output     *OutputStatus   `json:"output"` // Bridge Output; filled in by the web server
 	Autostart  *AutostartState `json:"autostart"`
 	Whip       *WhipState      `json:"whip"` // the WHIP signal; the program part is filled in by the web server
+	Production *ProductionState `json:"production"` // filled in by the web server
 	ShutdownAt int64           `json:"shutdownAt"` // unix seconds of a pending shutdown of this PC, 0 = none
 }
 
@@ -973,7 +976,7 @@ func (h *Hub) state() *State {
 	srtVer := srtVersionText()
 	st := &State{Version: version, SRTVer: srtVer, SRTLib: "libsrt " + srtVer, Sys: sysSnapshot(), SRTPort: h.cfg.SRTPort, PortMode: h.cfg.PortMode, PortRange: h.cfg.portRange(), LatencyMs: h.cfg.LatencyMs,
 		Suffixes: append([]string{}, h.cfg.Suffixes...), AcceptAny: h.cfg.AcceptAny, NoOrig: h.cfg.NoOriginal, Slots: h.cfg.Slots, PublicIP: h.cfg.PublicIP,
-		SRTError: h.srtErr, Addresses: addresses, ConfigFile: configFile, LogFile: logFile, Places: []*PlaceState{}}
+		SRTError: h.srtErr, Addresses: addresses, ConfigFile: configFile, LogFile: logName, Places: []*PlaceState{}}
 	for i, p := range h.cfg.Places {
 		rt := h.rt[i]
 		port := h.cfg.SRTPort

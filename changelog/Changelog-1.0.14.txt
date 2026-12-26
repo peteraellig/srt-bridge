@@ -1,0 +1,7 @@
+fastvideo SRT Bridge 1.0.14 for Windows · 26 December 2026
+
+Bug fixes and interface updates since 1.0.11
+
+- Fixed a blank window on startup. You can now reopen the window without interrupting active streams, even if the interface needs to restart.
+- Bridge, Bridge Output and WHIP now limit log growth during long sessions.
+- Save and load production settings from the main window. Setup also includes clearer guidance for the data channel.

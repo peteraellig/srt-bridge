@@ -199,6 +199,16 @@ func (h *Hub) whipStateLocked() *WhipState {
 	return st
 }
 
+func checkWhipKey(k string) error {
+	if k != "" && len(k) < 8 {
+		return errors.New("the WHIP key needs at least 8 characters")
+	}
+	if len(k) > 200 || strings.ContainsAny(k, " \t\r\n\"") {
+		return errors.New("the WHIP key must not contain spaces or quotes")
+	}
+	return nil
+}
+
 // WhipUpdate carries only the fields that should change.
 type WhipUpdate struct {
 	Enabled *bool   `json:"enabled"`
@@ -228,11 +238,8 @@ func (h *Hub) updateWhip(u WhipUpdate) (restart bool, err error) {
 	}
 	if u.Key != nil {
 		k := strings.TrimSpace(*u.Key)
-		if k != "" && len(k) < 8 {
-			return false, errors.New("the WHIP key needs at least 8 characters")
-		}
-		if len(k) > 200 || strings.ContainsAny(k, " \t\r\n\"") {
-			return false, errors.New("the WHIP key must not contain spaces or quotes")
+		if err := checkWhipKey(k); err != nil {
+			return false, err
 		}
 		w.Key = k
 	}
@@ -434,12 +441,9 @@ func (w *Whip) start() error {
 	if port == 0 {
 		return errors.New("the local input of the bridge is not open")
 	}
-	logPath := filepath.Join(filepath.Dir(logFile), "srt-bridge-whip.log")
-	if logFile == "-" || logFile == "" {
+	logPath := filepath.Join(filepath.Dir(logName), "srt-bridge-whip.log")
+	if logName == "-" || logName == "" {
 		logPath = "-"
-	} else if st, err := os.Stat(logPath); err == nil && st.Size() > 5<<20 {
-		os.Remove(logPath + ".old")
-		os.Rename(logPath, logPath+".old")
 	}
 	args := []string{"-stdin", "-listen", fmt.Sprintf(":%d", cfg.Port), "-tap", fmt.Sprintf("127.0.0.1:%d", port),
 		"-status", whipStatusAddr, "-aac-bitrate", strconv.Itoa(cfg.Bitrate), "-log", logPath}

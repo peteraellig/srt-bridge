@@ -6,7 +6,7 @@ import (
 )
 
 // Where the configuration and the log are kept, as the interface shows them.
-var configFile, logFile string
+var configFile, logName string
 
 // dataPaths says where config.json and the log live.
 //

@@ -155,6 +155,7 @@ function render(st) {
   renderOutputs();
   renderKeys();
   renderWhip();
+  renderProductions();
   put($("logWhere"), "· newest first · log file " + state.logFile + " · settings " + state.configFile);
   if (!settingsLoaded) { fillSettings(); settingsLoaded = true; }
 }
@@ -1003,6 +1004,19 @@ function renderAutostart() {
 $("asOn").addEventListener("change", () => change("PUT", "/api/autostart", { on: $("asOn").checked },
   ["asNote", "saved"], "asErr"));
 
+// Program window: opened again by hand or daily (reopen_windows.go).
+async function loadWindow() {
+  const w = await api("GET", "/api/window");
+  $("winDaily").checked = w.daily; $("winTime").value = w.time; $("winNow").disabled = !w.open;
+}
+async function saveWindow() {
+  if (!await change("PUT", "/api/window", { daily: $("winDaily").checked, time: $("winTime").value }, ["asNote", "saved"], "asErr")) loadWindow().catch(() => {});
+}
+$("winDaily").addEventListener("change", saveWindow);
+$("winTime").addEventListener("change", () => { if ($("winTime").value) saveWindow(); });
+$("winNow").addEventListener("click", () => change("POST", "/api/window/reopen", {}, ["asNote", "window opens again"], "asErr"));
+loadWindow().catch(() => {});
+
 // Shut down this computer: two clicks on the same button (no dialog), then a
 // countdown of Windows that every open interface shows and can cancel.
 function renderShutdown() {
@@ -1377,6 +1391,138 @@ $("whForm").addEventListener("submit", async (ev) => {
     key: $("whKey").value.trim(), id: $("whId").value.trim(), pass: $("whPass").value, name: $("whName").value.trim(),
   }, ["whNote", "saved"], "whErr");
   if (ok) { fillWhipForm(); checkFirewall(); }
+});
+
+// ---- productions: the disk symbol at the top, as in fastvideo SRT sender and receiver ----
+// The list holds everything in the folder «productions» of this program. ● = the loaded one: "Save" stores into it.
+// "Import" and "Save as" open the file windows of Windows on the bridge PC (filedialog_windows.go).
+
+// A floating window opens below its button and is moved by its title.
+let frontmost = 20;
+function floatWindow(dlg, opener, fill) {
+  const head = dlg.querySelector(".floatHead");
+  const place = (x, y) => { // always wholly reachable
+    dlg.style.left = Math.max(0, Math.min(x, innerWidth - dlg.offsetWidth)) + "px";
+    dlg.style.top = Math.max(0, Math.min(y, innerHeight - dlg.offsetHeight)) + "px";
+  };
+  opener.addEventListener("click", () => {
+    if (dlg.open) { dlg.close(); return; }
+    const r = opener.getBoundingClientRect();
+    dlg.show();
+    dlg.style.zIndex = ++frontmost;
+    if (!dlg.style.left) place(r.right - dlg.offsetWidth, r.bottom + 10);
+    else place(dlg.offsetLeft, dlg.offsetTop);
+    if (fill) fill();
+  });
+  dlg.addEventListener("pointerdown", () => { dlg.style.zIndex = ++frontmost; }, true);
+  dlg.querySelector(".floatClose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("keydown", (ev) => { if (ev.key === "Escape") dlg.close(); });
+  addEventListener("resize", () => { if (dlg.open) place(dlg.offsetLeft, dlg.offsetTop); });
+  head.addEventListener("pointerdown", (ev) => {
+    if (ev.button || ev.target.closest("button")) return;
+    const dx = ev.clientX - dlg.offsetLeft, dy = ev.clientY - dlg.offsetTop;
+    const move = (e) => place(e.clientX - dx, e.clientY - dy);
+    head.setPointerCapture(ev.pointerId);
+    head.addEventListener("pointermove", move);
+    head.addEventListener("lostpointercapture", () => head.removeEventListener("pointermove", move), { once: true });
+    ev.preventDefault();
+  });
+}
+
+const sayTimers = {};
+function say(id, text, bad) {
+  clearTimeout(sayTimers[id]);
+  put($(id), text, "gNote" + (bad ? " err" : ""));
+  $(id).title = text;
+  sayTimers[id] = setTimeout(() => { delete sayTimers[id]; put($(id), "", "gNote"); $(id).title = ""; if (state) renderProductions(); }, bad ? 6000 : 2500);
+}
+
+let prodShown = "";
+function prodButtons() {
+  $("prodLoad").disabled = $("prodDelete").disabled = !$("prodList").value;
+}
+function renderProductions() {
+  const p = state.production, list = $("prodList");
+  if (changed("productions", [p.list, p.current])) { // rebuilt only when something changes, so a selection stays
+    const chosen = p.current !== prodShown ? p.current : list.value;
+    list.replaceChildren(...p.list.map((n) => el("option", { value: n }, (n === p.current ? "● " : "○ ") + n)));
+    list.value = p.list.includes(chosen) ? chosen : p.current;
+    prodShown = p.current;
+  }
+  const text = p.current ? p.current + " · " + (p.changed ? "changed" : "saved") : "no production loaded";
+  if (!sayTimers.prodMsg) {
+    put($("prodMsg"), text, "gNote" + (p.changed ? " wait" : " calm"));
+    $("prodMsg").title = text;
+  }
+  $("prodOpen").title = "Productions: save, load, save as\n" + text;
+  $("prodDot").hidden = !p.changed;
+  $("prodImport").disabled = $("prodSaveAs").disabled = viewerRemote(); // the file window would open on the bridge PC
+  prodButtons();
+}
+async function prodDo(action, done) {
+  try {
+    const r = await action();
+    render(r.places ? r : await api("GET", "/api/state"));
+    const text = typeof done === "function" ? done(r) : done;
+    if (text) say("prodMsg", text);
+    return true;
+  } catch (e) { say("prodMsg", e.message, true); return false; }
+}
+const prodUrl = (name) => "/api/productions/" + encodeURIComponent(name);
+
+floatWindow($("prodDlg"), $("prodOpen"));
+floatWindow($("newDlg"), $("prodNew"), () => { $("newName").value = ""; $("newName").focus(); });
+$("newForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const name = $("newName").value.trim();
+  if (!name) { say("newNote", "enter a name", true); return; }
+  if (state.production.list.some((n) => n.toLowerCase() === name.toLowerCase())) { say("newNote", "this name exists already", true); return; }
+  try { render(await api("PUT", prodUrl(name), {})); }
+  catch (e) { say("newNote", e.message, true); return; }
+  $("newDlg").close();
+  say("prodMsg", "✓ created");
+});
+$("prodSave").addEventListener("click", () => {
+  const name = state.production.current;
+  if (!name) { say("prodMsg", "no production loaded: use New first", true); return; }
+  prodDo(() => api("PUT", prodUrl(name), {}), "✓ saved");
+});
+$("prodSaveAs").addEventListener("click", () => prodDo(() => api("POST", "/api/save-production-as", {}), (r) => !r.path ? "" : r.listed ? "✓ saved" : "✓ written to " + r.path));
+$("prodImport").addEventListener("click", () => prodDo(() => api("POST", "/api/import-production", {}), (r) => !r.path ? "" : r.name ? "✓ \"" + r.name + "\" imported, not loaded yet" : "not imported"));
+$("prodLoad").addEventListener("click", async () => {
+  const name = $("prodList").value, p = state.production, warn = [];
+  if (!name) return;
+  const n = state.places.reduce((s, x) => s + (x.sender ? 1 : 0) + x.receivers.length + x.forward.length, 0) + state.whip.receivers.length + (state.whip.live ? 1 : 0);
+  if (n) warn.push(count(n, "device is", "devices are") + " connected and will be DISCONNECTED once.");
+  if (p.changed) warn.push("The changes since \"" + p.current + "\" was saved are lost.");
+  if (!p.current) warn.push("The current setup is not stored as a production and will be replaced.");
+  if (warn.length && !confirm("Load \"" + name + "\"?\n\n" + warn.join("\n"))) return;
+  if (await prodDo(() => api("POST", prodUrl(name) + "/load", {}), "✓ loaded")) {
+    fillSettings();
+    fillWhipForm();
+    checkFirewall(); // the port may be another one
+  }
+});
+$("prodList").addEventListener("dblclick", () => $("prodLoad").click());
+$("prodList").addEventListener("change", prodButtons);
+// Delete needs two clicks, as Reset on a tile.
+let prodArmed = null;
+function prodDisarm() {
+  if (prodArmed) clearTimeout(prodArmed.timer);
+  prodArmed = null;
+  put($("prodDelete"), "Delete", "");
+}
+$("prodDelete").addEventListener("click", () => {
+  const name = $("prodList").value;
+  if (!name) return;
+  if (!prodArmed || prodArmed.name !== name) {
+    prodDisarm();
+    prodArmed = { name, timer: setTimeout(prodDisarm, 3000) };
+    put($("prodDelete"), "Sure?", "armed");
+    return;
+  }
+  prodDisarm();
+  prodDo(() => api("DELETE", prodUrl(name), {}), "✓ deleted");
 });
 
 // ---- pages, clock, polling ----

@@ -2,12 +2,8 @@ package main
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"syscall"
 	"unsafe"
-
-	webview2 "github.com/jchv/go-webview2"
 )
 
 var (
@@ -60,48 +56,22 @@ func showError(msg string) {
 
 // runWindow shows the interface in its own window and returns when the
 // window is closed. Closing the window ends the bridge, so it asks first
-// while devices are connected.
+// while devices are connected. It can also close and open again by itself, see reopen_windows.go.
 func runWindow(url string, hub *Hub) {
-	data := filepath.Join(os.Getenv("LOCALAPPDATA"), "SRTBridge", "WebView2")
-	ax, ay, aw, ah := workArea()
-	width, height := min(windowWidth, aw), min(windowHeight, ah)
-	w := webview2.NewWithOptions(webview2.WebViewOptions{
-		DataPath:  data,
-		AutoFocus: true,
-		WindowOptions: webview2.WindowOptions{
-			Title:  "fastvideo SRT Bridge " + version,
-			IconId: 1, // app.rc
-			Width:  uint(width),
-			Height: uint(height),
-			Center: true,
-		},
-	})
-	if w == nil {
-		showError("The window could not be opened. Is the Microsoft Edge WebView2 runtime installed?\n\nThe bridge keeps running; open " + url + " in a browser, or end it in the Task Manager.")
-		select {}
-	}
-	defer w.Destroy()
-
-	hwnd := uintptr(w.Window())
-	mainHwnd.Store(hwnd)
-	// The library centres on the whole screen; this puts it in the middle of the free part.
-	const swpNoSize, swpNoZOrder = 0x0001, 0x0004
-	procSetWindowPos.Call(hwnd, 0, uintptr(ax+(aw-width)/2), uintptr(ay+(ah-height)/2), 0, 0, swpNoSize|swpNoZOrder)
-	var oldProc uintptr
-	newProc := syscall.NewCallback(func(h, msg, wp, lp uintptr) uintptr {
-		if msg == wmClose {
-			if n := hub.connCount(); n > 0 {
-				text := fmt.Sprintf("%d connection(s) are active.\n\nClosing this window ends SRT Bridge and stops all streams.\n\nEnd SRT Bridge?", n)
-				if messageBox(h, text, "SRT Bridge", mbYesNo|mbIconQuestion|mbDefButton2) != idYes {
-					return 0
-				}
+	runProgramWindow(url, windowSpec{
+		title:  "fastvideo SRT Bridge " + version,
+		folder: "SRTBridge",
+		width:  windowWidth,
+		height: windowHeight,
+		hwnd:   &mainHwnd,
+		mayClose: func(h uintptr) bool {
+			n := hub.connCount()
+			if n == 0 {
+				return true
 			}
-		}
-		r, _, _ := procCallWndProc.Call(oldProc, h, msg, wp, lp)
-		return r
+			text := fmt.Sprintf("%d connection(s) are active.\n\nClosing this window ends SRT Bridge and stops all streams.\n\nEnd SRT Bridge?", n)
+			return messageBox(h, text, "SRT Bridge", mbYesNo|mbIconQuestion|mbDefButton2) == idYes
+		},
+		noWindow: "The window could not be opened. Is the Microsoft Edge WebView2 runtime installed?\n\nThe bridge keeps running; open " + url + " in a browser, or end it in the Task Manager.",
 	})
-	oldProc, _, _ = procSetWindowLong.Call(hwnd, gwlpWndProc, newProc)
-
-	w.Navigate(url)
-	w.Run()
 }

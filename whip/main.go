@@ -65,8 +65,9 @@ func main() {
 	flag.Parse()
 
 	if *logPath != "-" {
-		if f, err := os.OpenFile(*logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644); err == nil {
-			log.SetOutput(f)
+		// size, repeats and age of the log stay within limits (logfile.go)
+		if lf, err := openLogFile(*logPath); err == nil {
+			log.SetOutput(lf)
 		}
 	}
 	log.SetFlags(log.LstdFlags | log.Lmicroseconds)

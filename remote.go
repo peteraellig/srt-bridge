@@ -459,11 +459,11 @@ const remoteKey ctxKey = 0
 // isRemote says whether a request came over the HTTPS port.
 func isRemote(r *http.Request) bool { return r.Context().Value(remoteKey) != nil }
 
-// localOnlyAPI is what stays on the bridge PC: the firewall asks Windows there,
+// localOnlyAPI is what stays on the bridge PC: the firewall and the file windows open there,
 // taps go to programs on that PC, and the remote settings guard this port.
 func localOnlyAPI(r *http.Request) bool {
 	p := r.URL.Path
-	return (r.Method == http.MethodPost && (p == "/api/firewall" || p == "/api/taps")) || p == "/api/remote" || p == "/api/data"
+	return (r.Method == http.MethodPost && (p == "/api/firewall" || p == "/api/taps" || p == "/api/import-production" || p == "/api/save-production-as")) || p == "/api/remote" || p == "/api/data"
 }
 
 func jsonError(w http.ResponseWriter, code int, msg string) {

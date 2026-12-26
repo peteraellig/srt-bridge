@@ -23,7 +23,9 @@
       <button type="button" id="logoutBtn" hidden title="Ends the remote login in this browser">Log out</button>
     </nav>
     <img class="wordmark" src="wordmark.png" alt="fastvideo SRT bridge" width="247" height="24">
-    <div class="topRight"><div class="credit" id="credit">Peter Aellig</div><div id="clock">--:--:--</div></div>
+    <div class="topRight">
+      <button type="button" id="prodOpen" title="Productions: save, load, save as" aria-label="Productions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l4 4v14H3V4a1 1 0 0 1 1-1z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg><i id="prodDot" hidden></i></button>
+      <div><div class="credit" id="credit">Peter Aellig</div><div id="clock">--:--:--</div></div></div>
     <div class="resources">
       <div><span id="sidePortLbl">SRT port</span><strong id="sidePort">–</strong></div>
       <div><span>Live</span><strong id="sideLive">–</strong></div>
@@ -275,6 +277,13 @@
         <div class="cardHead"><h2>Windows<span id="asNote" class="titleNote"></span><span id="asErr" class="titleNote err"></span></h2></div>
         <label class="check"><input type="checkbox" id="asOn"><span>Start SRT Bridge with Windows</span></label>
         <p class="dim small" id="asHelp">&nbsp;</p>
+        <h3>Program window</h3>
+        <div class="sdRow winRow">
+          <label class="check"><input type="checkbox" id="winDaily"><span>Reopen daily at</span></label>
+          <input type="time" id="winTime" aria-label="Time for reopening the window every day" required>
+          <button type="button" id="winNow">Reopen now</button>
+        </div>
+        <p class="dim small">For operation over many days: the window closes and opens again in the same place, so its browser starts fresh. The bridge goes on, no stream is interrupted. At the daily time it waits while somebody is working in the window.</p>
         <h3>Shut down</h3>
         <div class="sdRow">
           <span class="lamp" id="sdLamp"><i></i><span id="sdText">running</span></span>
@@ -292,7 +301,7 @@
         <p class="dim small" id="dcHelp"></p>
         <h3>Link for both sides</h3>
         <div class="genKey"><code id="dcLink">–</code><button type="button" id="dcNew">New key</button><button type="button" id="dcCopy">Copy</button></div>
-        <p class="dim small">Paste it in FastVideo Receiver (Control room) and in the studio. It holds the key: whoever has it can send tally and control cameras.</p>
+        <p class="dim small">Paste it in FastVideo Receiver and FastVideo Sender (General setup, Data channel). It holds the key: whoever has it can send tally and control cameras.</p>
         <h3>Connected</h3>
         <p class="small" id="dcPeers">nobody</p>
       </div>
@@ -385,6 +394,12 @@
             <li><b>Set firewall rule</b> (next to the port): after a new port, this opens it in the Windows Firewall. Windows asks for confirmation as administrator.</li>
             <li><b>Internet access</b>: Windows Firewall rule, port forwarding (UDP only) in the router, public IP for the links.</li>
           </ul>
+          <h2>Productions</h2>
+          <ul>
+            <li>The disk symbol at the top right opens the list. A production holds the signals with keys and passphrases, the matrix, the SRT settings and the WHIP input; ● is the loaded one, an orange dot on the disk means there are changes that are not saved in it.</li>
+            <li><b>New</b> makes a production from the current setup, <b>Save</b> stores into the loaded one, <b>Load</b> takes over the marked one: every device is disconnected once and calls again.</li>
+            <li><b>Save as</b> writes a file anywhere, for example on a USB stick; <b>Import</b> copies such a file into the list. Both only on the bridge PC. The file contains the passphrases in plain text.</li>
+          </ul>
           <h2>WHIP input</h2>
           <ul>
             <li>Switched on in Setup, it is one more signal after the last one, shown to the right of the tiles. A WHIP sender (OBS, a browser, FastVideo Bridge) publishes to <code>http://&lt;this PC&gt;:21102/whip</code> with the WHIP key as bearer token. One sender at a time; a new one takes over.</li>
@@ -454,6 +469,30 @@
     </div>
     <p class="dim small" id="editHelp"></p>
     <div class="row end"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="prodDlg" class="float">
+  <div class="floatHead"><h2>Productions</h2><span class="gNote" id="prodMsg"></span><button type="button" class="icon floatClose" title="Close">✕</button></div>
+  <div class="prodRow">
+    <select id="prodList" size="9" aria-label="Productions" title="● = loaded"></select>
+    <div class="prodButtons">
+      <button type="button" class="primary" id="prodLoad" title="Load the marked production. Every device reconnects.">Load</button>
+      <button type="button" id="prodSave" title="Store the current setup in the loaded production (●)">Save</button>
+      <button type="button" id="prodNew" title="New production in this list, with the current setup">New</button>
+      <button type="button" id="prodDelete" title="Delete the marked production">Delete</button>
+    </div>
+  </div>
+  <div class="prodFiles"><button type="button" id="prodImport" title="Copy a production file from anywhere into the list">Import …</button><button type="button" id="prodSaveAs" title="Write the current setup to a file somewhere else, for example on a USB stick">Save as …</button></div>
+  <p class="dim small">Holds the signals with keys and passphrases, matrix, SRT settings and WHIP input. Public IP, remote access, data channel and Bridge Output stay as they are.</p>
+</dialog>
+
+<dialog id="newDlg" class="float">
+  <form id="newForm" autocomplete="off">
+    <div class="floatHead"><h2>New production</h2><span class="gNote" id="newNote"></span><button type="button" class="icon floatClose" title="Close">✕</button></div>
+    <label>Name<input id="newName" maxlength="60" autocomplete="off"></label>
+    <p class="dim small">It starts with the current setup and is in the list at once. Running streams go on.</p>
+    <button type="submit" class="primary">Create</button>
   </form>
 </dialog>
 

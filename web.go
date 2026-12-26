@@ -92,6 +92,7 @@ func newWebServer(h *Hub, rm *Remote, out *Output, wp *Whip) http.Handler {
 		if wp != nil && st.Whip != nil {
 			st.Whip.Program = wp.status()
 		}
+		st.Production = h.productionState()
 		st.ShutdownAt = shutdownAt()
 		return st
 	}
@@ -113,6 +114,25 @@ func newWebServer(h *Hub, rm *Remote, out *Output, wp *Whip) http.Handler {
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, full(r))
 	})
+	reopen.handlers(mux, answer)
+	// Productions: the whole setup under a name (productions.go).
+	mux.HandleFunc("PUT /api/productions/{name}", sameOrigin(func(w http.ResponseWriter, r *http.Request) {
+		answer(w, r, h.saveProduction(r.PathValue("name")))
+	}))
+	mux.HandleFunc("POST /api/productions/{name}/load", sameOrigin(func(w http.ResponseWriter, r *http.Request) {
+		whipRestart, err := h.loadProduction(r.PathValue("name"), isRemote(r))
+		if err == nil && whipRestart && wp != nil {
+			wp.restart()
+		}
+		if err == nil && rm != nil {
+			rm.sync() // a new SRT port moves the HTTPS port with it
+		}
+		answer(w, r, err)
+	}))
+	mux.HandleFunc("DELETE /api/productions/{name}", sameOrigin(func(w http.ResponseWriter, r *http.Request) {
+		answer(w, r, h.deleteProduction(r.PathValue("name")))
+	}))
+	productionDialogs(mux, h, askPath, askReplace)
 	// Start with Windows (for the user the bridge runs as).
 	mux.HandleFunc("PUT /api/autostart", sameOrigin(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
