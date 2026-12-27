@@ -6,6 +6,7 @@
 <title>fastvideo SRT Bridge</title>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="update.css">
 </head>
 <body>
 <div class="app">
@@ -24,6 +25,7 @@
     </nav>
     <img class="wordmark" src="wordmark.png" alt="fastvideo SRT bridge" width="247" height="24">
     <div class="topRight">
+      <button type="button" class="updNote" id="updNote" tabindex="-1" title="Shows the new version and installs it"></button>
       <button type="button" id="prodOpen" title="Productions: save, load, save as" aria-label="Productions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l4 4v14H3V4a1 1 0 0 1 1-1z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg><i id="prodDot" hidden></i></button>
       <div><div class="credit" id="credit">Peter Aellig</div><div id="clock">--:--:--</div></div></div>
     <div class="resources">
@@ -284,6 +286,12 @@
           <button type="button" id="winNow">Reopen now</button>
         </div>
         <p class="dim small">For operation over many days: the window closes and opens again in the same place, so its browser starts fresh. The bridge goes on, no stream is interrupted. At the daily time it waits while somebody is working in the window.</p>
+        <h3>Updates</h3>
+        <div class="sdRow winRow">
+          <label class="check"><input type="checkbox" id="updAskStart"><span>Ask at program start</span></label>
+          <span></span><span class="dim small" id="updInfo"></span>
+        </div>
+        <p class="dim small">The bridge looks for a new version after its start and once a day. The note at the top stays until the update is installed, also when the question is switched off.</p>
         <h3>Shut down</h3>
         <div class="sdRow">
           <span class="lamp" id="sdLamp"><i></i><span id="sdText">running</span></span>
@@ -408,6 +416,8 @@
             <li>Port: TCP (WHIP) and UDP (media) on the same number. Open both in the firewall (Set firewall rule) and forward both in the router.</li>
             <li>lost · held: video packets lost for good · pictures held back until the next keyframe, so a broken picture is never passed on. A new receiver asks the sender for a keyframe.</li>
           </ul>
+          <h2>Updates</h2>
+          <p>The program looks for a new version after its start and once a day; nothing is sent except the request for a small file on fastvideo.ch. At the program start it asks once whether to install it; <b>Ask at program start</b> (Setup, card Windows) switches this question off. The note <b>Update available</b> at the top stays until the update is installed; a click on it opens the question again. <b>Install</b> loads the setup from GitHub, checks it and starts it; Windows asks for administrator rights. Running streams go on until you agree there, then the program ends for the setup. Installing works only in the window of the program, not in a browser on another PC.</p>
           <h2>SRT version</h2>
           <p>Since version 0.6.0 the bridge uses the SRT library of Haivision (<b>libsrt</b>, its version is shown at the top), the same library vMix, OBS and most hardware encoders use. It comes with the bridge as <code>srt.dll</code> (licence MPL-2.0, with mbedTLS for the encryption). Before 0.6.0 the bridge used gosrt, an SRT implementation in Go.</p>
           <p>Devices with older and newer SRT versions connect normally: both sides agree on the version they share. Every packet is passed on in the rhythm in which it was sent, after the latency. Not switched on: connection bonding (one signal over two lines at once).</p>
@@ -508,5 +518,6 @@
 </dialog>
 
 <script src="app.js"></script>
+<script src="update.js"></script>
 </body>
 </html>

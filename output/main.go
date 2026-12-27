@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "0.1.8"
+const version = "0.1.9"
 
 //go:embed web
 var webFiles embed.FS
@@ -142,6 +142,37 @@ type engine struct {
 	status json.RawMessage // last status line of the decoder
 	gone   bool            // the process has ended
 	asked  bool            // stop was requested
+	keys   keyWish
+}
+
+// keyWish decides when the bridge has to ask the sender for a key picture: a decoder without a picture yet cannot start
+// without one, and after a gap the picture stays damaged until the next one. At most five times without success, so an
+// input this decoder cannot show does not make the picture pulse for the other receivers.
+type keyWish struct {
+	tries int
+	gaps  uint64
+}
+
+func (k *keyWish) want(status json.RawMessage, live bool) bool {
+	var s struct {
+		State    string `json:"state"`
+		Pictures uint64 `json:"pictures"`
+		Gaps     uint64 `json:"gaps"`
+	}
+	if !live || json.Unmarshal(status, &s) != nil {
+		return false
+	}
+	gap := s.Gaps > k.gaps
+	k.gaps = s.Gaps
+	if s.Pictures > 0 {
+		k.tries = 0
+		return gap
+	}
+	if (s.State != "waiting" && s.State != "starting") || k.tries >= 5 {
+		return false
+	}
+	k.tries++
+	return true
 }
 
 type App struct {
@@ -201,7 +232,7 @@ func (a *App) poll() {
 	} else {
 		a.live = [maxSignals]bool{}
 	}
-	taps := map[string]int{}
+	taps, keys := map[string]int{}, []int{}
 	for i := 0; i < maxSignals; i++ {
 		want, name := "off", a.cfg.Names[i]
 		if i < a.slots {
@@ -220,11 +251,14 @@ func (a *App) poll() {
 		}
 		if want != "off" {
 			taps[fmt.Sprint(i+1)] = a.cfg.TapBase + i
+			if e != nil && !e.asked && e.keys.want(e.status, a.live[i]) {
+				keys = append(keys, i+1)
+			}
 		}
 	}
 	a.mu.Unlock()
 	if ok {
-		body, _ := json.Marshal(map[string]any{"taps": taps})
+		body, _ := json.Marshal(map[string]any{"taps": taps, "keys": keys})
 		if resp, err := a.client.Post(a.cfg.BridgeURL+"/api/taps", "application/json", bytes.NewReader(body)); err == nil {
 			resp.Body.Close()
 		}
@@ -480,6 +514,7 @@ func main() {
 	if lf, err := openLogFile(*logPath); err == nil {
 		log.SetOutput(lf)
 	}
+	noPowerThrottling()
 	app := &App{headless: *headless, cfg: loadConfig(*cfgPath), cfgPath: *cfgPath, client: &http.Client{Timeout: 800 * time.Millisecond}}
 	log.Printf("SRT Bridge Output %s starting, bridge at %s", version, app.cfg.BridgeURL)
 

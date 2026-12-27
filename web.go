@@ -115,6 +115,7 @@ func newWebServer(h *Hub, rm *Remote, out *Output, wp *Whip) http.Handler {
 		writeJSON(w, full(r))
 	})
 	reopen.handlers(mux, answer)
+	updates.handlers(mux)
 	// Productions: the whole setup under a name (productions.go).
 	mux.HandleFunc("PUT /api/productions/{name}", sameOrigin(func(w http.ResponseWriter, r *http.Request) {
 		answer(w, r, h.saveProduction(r.PathValue("name")))
@@ -278,6 +279,7 @@ func newWebServer(h *Hub, rm *Remote, out *Output, wp *Whip) http.Handler {
 	mux.HandleFunc("POST /api/taps", sameOrigin(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Taps map[int]int `json:"taps"` // signal number -> UDP port
+			Keys []int       `json:"keys"` // signals that need a key picture now
 		}
 		if !readBody(w, r, &in) {
 			return
@@ -286,6 +288,7 @@ func newWebServer(h *Hub, rm *Remote, out *Output, wp *Whip) http.Handler {
 			answer(w, r, err)
 			return
 		}
+		h.askTapKeys(in.Keys)
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
 	// WHIP input: its settings, and disconnecting the sender.

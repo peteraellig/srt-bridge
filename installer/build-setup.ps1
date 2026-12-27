@@ -90,4 +90,5 @@ $setup = Join-Path $root "dist\SRT-Bridge-Setup-$version.exe"
 $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
 # Written with .NET: no BOM, no code page surprises.
 [IO.File]::WriteAllText("$setup.sha256", "$hash  SRT-Bridge-Setup-$version.exe`n")
+& (Join-Path $root 'tools\Write-VersionFile.ps1') -Program bridge -Version $version -Setup $setup
 Get-Item $setup | Select-Object Name, Length, LastWriteTime

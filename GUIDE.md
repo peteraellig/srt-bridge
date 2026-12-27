@@ -93,7 +93,7 @@ Run these PowerShell commands from the repository root on Windows x64.
 | SRT Bridge WHIP | `.\whip\build.ps1` | Go, Visual Studio 18 Community with the x64 C++ tools and CMake |
 | Combined installer | `.\installer\build-setup.ps1` | Requirements for all three components, plus Inno Setup 6 or 7 |
 
-The repository follows the Windows 1.0.14 project layout, with Bridge Output in `output/`, WHIP in `whip/` and the FFmpeg audio build, source archive and build script in `third_party/ffmpeg-audio/`.
+The repository follows the Windows 1.0.16 project layout, with Bridge Output in `output/`, WHIP in `whip/` and the FFmpeg audio build, source archive and build script in `third_party/ffmpeg-audio/`.
 
 The installer script builds all three components and writes the setup executable and its SHA-256 checksum to `dist/`.
 

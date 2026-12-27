@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.0.14"
+const version = "1.0.16"
 
 func main() {
 	headless := flag.Bool("headless", false, "run without the window (the interface stays reachable in a browser)")
@@ -36,6 +36,8 @@ func main() {
 		}
 	}
 	log.Printf("SRT Bridge %s starting", version)
+	noPowerThrottling()
+	keepAwake()
 
 	cfg, err := loadConfig(configFile)
 	if err != nil {
@@ -74,6 +76,7 @@ func main() {
 	url := "http://" + webLn.Addr().String() + "/"
 	log.Printf("interface on %s", url)
 	reopen.start(filepath.Dir(configFile))
+	updates.start(filepath.Dir(configFile), "bridge", hub.connCount)
 	if *headless {
 		select {}
 	}

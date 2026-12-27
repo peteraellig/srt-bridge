@@ -18,6 +18,7 @@
 #include <vector>
 #include "libomt.h"
 #include "ts_demux.h"
+#include "stamps.h"
 #include "mf_decode.h"
 #include "aac_decode.h"
 #include "audio_join.h"
@@ -178,6 +179,7 @@ void run(const Options& options) {
     const std::string outText = wantSdi ? "SDI" : sinks.describe();
 
     TsDemux demux;
+    StampLine stamps;
     std::unique_ptr<VideoDecoder> video;
     EsKind videoKind = EsKind::None;
     std::vector<std::unique_ptr<AudioDecoder>> audio; // one per AAC track
@@ -195,6 +197,8 @@ void run(const Options& options) {
         if (previousTime >= 0 && nearestRate(frame.time - previousTime, found)) rate = found;
         previousTime = frame.time;
         width = frame.width & ~1; height = frame.height; interlaced = frame.interlaced;
+        ++pictures;
+        if (!sdiOut && sinks.connections() == 0) return; // nobody watches: no conversion, no encoding
         nv12ToUyvy(frame, picture.video);
         picture.frame = OMTMediaFrame{};
         picture.frame.Type = OMTFrameType_Video;
@@ -212,7 +216,6 @@ void run(const Options& options) {
         picture.frame.DataLength = static_cast<int>(picture.video.size());
         if (sdiOut) sdiOut->picture(picture.video, width, height, rate.n, rate.d, interlaced, frame.time);
         else if (sinks.send(picture) < 0) ++sendErrors;
-        ++pictures;
     };
     auto onSound = [&](std::vector<float>& planar, int count, int channels, int64_t time, int sampleRate) {
         audioRate = sampleRate;
@@ -232,7 +235,7 @@ void run(const Options& options) {
         ++sounds;
     };
     demux.onUnit = [&](EsKind kind, int type, int track, int64_t pts, const uint8_t* data, size_t size) {
-        const int64_t time = pts >= 0 ? pts * 1000 / 9 : 0; // 90 kHz -> 100 ns
+        const int64_t time = pts >= 0 ? stamps.place(pts) * 1000 / 9 : 0; // 90 kHz -> 100 ns
         try {
             if (kind == EsKind::H264 || kind == EsKind::Hevc) {
                 if (!video || kind != videoKind) {
@@ -323,9 +326,19 @@ void run(const Options& options) {
     WSACleanup();
 }
 
+// Out of Windows power throttling: as a hidden process it otherwise lands on the efficiency cores while the operator
+// works in another program (as in the media process of receiver and sender).
+void noPowerThrottling() {
+    PROCESS_POWER_THROTTLING_STATE state{};
+    state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+    state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED | 0x4; // IGNORE_TIMER_RESOLUTION
+    SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof state);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
+    noPowerThrottling();
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCtrlHandler(consoleHandler, TRUE);
     std::cout.setf(std::ios::unitbuf);

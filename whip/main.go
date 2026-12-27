@@ -30,7 +30,7 @@ import (
 	"github.com/pion/webrtc/v4"
 )
 
-const version = "0.1.2"
+const version = "0.1.3"
 
 type server struct {
 	key      string
@@ -71,6 +71,7 @@ func main() {
 		}
 	}
 	log.SetFlags(log.LstdFlags | log.Lmicroseconds)
+	noPowerThrottling()
 	key := os.Getenv("SRT_BRIDGE_WHIP_KEY")
 	tapAddr, err := net.ResolveUDPAddr("udp4", *tap)
 	if err != nil || tapAddr.Port == 0 {

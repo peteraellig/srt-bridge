@@ -153,6 +153,19 @@ func (h *Hub) setTaps(taps map[int]int) error {
 	return nil
 }
 
+// askTapKeys: SRT Bridge Output needs a key picture for these signals (its decoder is new, or data went missing). It
+// takes them as plain UDP and is no SRT receiver, so nobody asked for it: with a sender set to "On request" an output
+// that started after the sender had sound but no picture. keyEvery limits the requests as for every receiver.
+func (h *Hub) askTapKeys(signals []int) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, n := range signals {
+		if n >= 1 && n <= len(h.rt) && h.rt[n-1].tap.Load() != nil {
+			h.askKeyLocked(h.rt[n-1], "asked by Bridge Output")
+		}
+	}
+}
+
 func newPlaceRT() *placeRT {
 	rt := &placeRT{subs: map[*conn]struct{}{}, fwd: map[*conn]struct{}{}}
 	empty := []*conn{}
