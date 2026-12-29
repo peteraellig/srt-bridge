@@ -1,4 +1,4 @@
-# <img src="docs/logo.png" width="48" alt=""> fastvideo SRT Bridge 1.0.16 - new with tally, talkback and PTZ ViscaIP over NDI
+# <img src="docs/logo.png" width="48" alt=""> fastvideo SRT Bridge 1.0.17
 
 
 Bridge relays SRT feeds between Sender and Receiver, so only the Bridge site needs port forwarding.
@@ -7,18 +7,25 @@ Visit the [fastvideo SRT website](https://fastvideo.ch/srt.html) for a closer lo
 
 **Manuals** · [Tally](https://fastvideo.ch/srt-tally.html) · [Talkback](https://fastvideo.ch/srt-talkback.html) · [PTZ](https://fastvideo.ch/srt-ptz.html)
 
-**[Download Bridge 1.0.16 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.16)**
+**[Download Bridge 1.0.17 for Windows](https://github.com/peteraellig/srt-bridge/releases/tag/v1.0.17)**
 
 **fastvideo SRT** · [Sender](https://github.com/peteraellig/fastvideo-srt-sender) · [Bridge](https://github.com/peteraellig/srt-bridge/releases/latest) · [Receiver](https://github.com/peteraellig/fastvideo-srt-receiver)  
 
 [Bridge for macOS 0.7.01.1](https://github.com/peteraellig/srt-bridge-macos) (Apple silicon, macOS 13 or later) 
 
-## Changelog · 1.0.16 · 27 December 2026
+## Use a phone as a tally light
 
-- Bridge checks for updates at startup and daily. Choose **Install** to download and verify the installer. You can turn off the startup prompt under **Updates**.
-- Windows stays awake while Bridge is running. The display can still turn off.
-- Bridge Output now requests a keyframe when it joins a running stream, preventing audio-only starts with on-demand keyframes.
-- Fixed a timestamp jump after 26.5 hours of continuous OMT, NDI or SDI output.
+1. In **SRT Receiver 1.0.17**, choose your tally source and enable **ETH box, phone** in the **Tally** panel.
+2. Scan the QR code in the **Tally** window with the phone and open the link in its browser.
+3. Select the camera you are operating. No app is required.
+
+Receiver connects directly to the tally server for phones and ETH boxes. This works without SRT Bridge. To send tally to SRT Sender as well, enable **Sender** in the same panel. That path uses the Bridge data channel.
+
+## Changelog · 1.0.17 · 29 December 2026
+
+Version 1.0.17 keeps Bridge in sync with Receiver. There are no functional changes to Bridge.
+
+[Receiver 1.0.17](https://github.com/peteraellig/fastvideo-srt-receiver/releases/tag/v1.0.17) adds tally lights on phones and support for ETH boxes.
 
 [Full changelog](changelog/) · [All releases](https://github.com/peteraellig/srt-bridge/releases)
 
@@ -132,7 +139,7 @@ Run these PowerShell commands from the repository root on Windows x64.
 | SRT Bridge WHIP | `.\whip\build.ps1` | Go, Visual Studio 18 Community with the x64 C++ tools and CMake |
 | Combined installer | `.\installer\build-setup.ps1` | Requirements for all three components, plus Inno Setup 6 or 7 |
 
-The repository follows the Windows 1.0.16 project layout, with Bridge Output in `output/`, WHIP in `whip/` and the FFmpeg audio build, source archive and build script in `third_party/ffmpeg-audio/`.
+The repository follows the Windows 1.0.17 project layout, with Bridge Output in `output/`, WHIP in `whip/` and the FFmpeg audio build, source archive and build script in `third_party/ffmpeg-audio/`.
 
 The installer script builds all three components and writes the setup executable and its SHA-256 checksum to `dist/`.
 

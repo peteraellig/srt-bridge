@@ -1,0 +1,5 @@
+fastvideo SRT Bridge 1.0.17 for Windows · 29 December 2026
+
+This release has the same version number as SRT Receiver 1.0.17. SRT Bridge itself has no functional changes.
+
+- New in SRT Receiver 1.0.17: tally now uses its own tally server and also works on a phone. Tally to the Sender still runs through SRT Bridge.
